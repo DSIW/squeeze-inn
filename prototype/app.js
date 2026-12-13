@@ -199,7 +199,7 @@
       }
     }
   });
-  board.addEventListener('pointermove', e => {
+  window.addEventListener('pointermove', e => {
     const at = cellUnder(e);
     if (at === null) return;
     if (painting !== null) {
@@ -225,8 +225,17 @@
     if (e.key === 'r' || e.key === 'R') act.turn();
     if (e.key === 'f' || e.key === 'F') act.mirror();
   });
+  let armed = false;
   $('restart').addEventListener('click', () => {
-    if (saved.game.status !== 'finished' && saved.game.status !== 'door' && !window.confirm('Abandon this attempt?')) return;
+    // Pop-up dialogs are blocked in some viewers, so ask with a second tap.
+    if (saved.game.status !== 'finished' && saved.game.status !== 'door' && !armed) {
+      armed = true;
+      $('restart').textContent = 'Tap again to abandon';
+      setTimeout(() => { armed = false; $('restart').textContent = 'New attempt'; }, 4000);
+      return;
+    }
+    armed = false;
+    $('restart').textContent = 'New attempt';
     saved.attempt += 1;
     saved.game = E.newGame();
     message = '';

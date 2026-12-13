@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Squeeze Inn — prototype</title>
+<meta name="claude:search" content="Squeeze Inn is a room-furnishing puzzle game prototype. Place a front door, fit furniture cards into rooms on a grid, draw the walls and score client wishes. It is a flip-and-write style floor plan puzzle.">
 <style>
   :root { --bg:#f6f1e7; --ink:#2b2a28; --card:#fff; --line:#d8cfbd; --accent:#c4562f; --ok:#3d8b57; --bad:#b83a3a; }
   * { box-sizing: border-box; }
@@ -32,6 +33,10 @@
   .edge:hover, .edge.hint { opacity:1; }
   text { font:11px system-ui, sans-serif; fill:#fff; pointer-events:none; }
   [data-cell] { cursor:pointer; }
+  @media (pointer: coarse) {
+    button { min-height:44px; }
+    .edge { stroke-width:18; }
+  }
 </style>
 </head>
 <body>
