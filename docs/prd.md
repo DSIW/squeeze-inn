@@ -142,8 +142,8 @@ was refused, and wants to try the next level.
 - Mirroring pieces
 - **Duett mode:** two players compete on the same flat; the higher score wins.
   First version asynchronous (each plays when they like, then compare); the
-  vision is playing at the same time. Assumption to confirm: each player fills
-  their own copy of the flat with the same cards, rather than sharing one board.
+  vision is playing at the same time. Each player fills their own copy of the
+  flat with the same cards.
 - Daily puzzle with a generator and a shareable result
 - Bonus rules: client wishes, clients with personalities (cat owner, gamer)
 - "Moving day": furniture must fit through the doors in the order it arrives
