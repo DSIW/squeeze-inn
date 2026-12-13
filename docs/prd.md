@@ -140,8 +140,10 @@ was refused, and wants to try the next level.
 - Furniture that must stand against a wall, as a new idea for a later level
 - Player chooses the room order (fixed for now)
 - Mirroring pieces
-- **Duett mode:** two players. Still to be defined: one shared flat or two,
-  cooperative or competing, same device or online.
+- **Duett mode:** two players compete on the same flat; the higher score wins.
+  First version asynchronous (each plays when they like, then compare); the
+  vision is playing at the same time. Assumption to confirm: each player fills
+  their own copy of the flat with the same cards, rather than sharing one board.
 - Daily puzzle with a generator and a shareable result
 - Bonus rules: client wishes, clients with personalities (cat owner, gamer)
 - "Moving day": furniture must fit through the doors in the order it arrives
