@@ -1,0 +1,370 @@
+-- allium: 3
+-- squeeze-inn.allium
+
+-- Scope: Squeeze Inn (working title), first version: the solo daily puzzle
+-- Includes: the day's puzzle, placing the front door and furniture, drawing
+--           rooms, scoring, replays, personal results, shareable result
+-- Excludes (for this version):
+--   - Live or same-room multiplayer
+--   - Solo scenario campaign and tutorial
+--   - Accounts, leaderboards, friend groups
+-- Results are kept on the player's own device.
+
+------------------------------------------------------------
+-- External Entities
+------------------------------------------------------------
+
+external entity Player {}
+
+------------------------------------------------------------
+-- Value Types
+------------------------------------------------------------
+
+value Cell {
+    column: Integer
+    row: Integer
+}
+
+value Edge {
+    cell: Cell
+    side: String
+}
+
+value Furniture {
+    kind: String                  -- what client wishes refer to
+    squares: Set<Cell>            -- shape, relative to its own origin
+    clearance: Set<Cell>          -- must stay empty and reachable
+}
+
+value FurnitureCard {
+    first: Furniture
+    second: Furniture
+}
+
+value RoomBrief {
+    name: String
+    cards: List<FurnitureCard>
+}
+
+value Placement {
+    room_number: Integer
+    furniture: Furniture
+    covered: Set<Cell>
+    kept_clear: Set<Cell>
+}
+
+value Room {
+    room_number: Integer
+    squares: Set<Cell>
+    door: Edge
+}
+
+-- Three kinds of wish. Each is met or not, and pays once.
+--   near:    a piece of kind is within `amount` squares of other_kind
+--   at_least: the flat holds at least `amount` pieces of kind
+--   in_room: a piece of kind stands in the room called room_name
+value ClientWish {
+    wish_type: String
+    kind: String
+    other_kind: String?
+    room_name: String?
+    amount: Integer?
+    bonus: Integer
+}
+
+------------------------------------------------------------
+-- Entities
+------------------------------------------------------------
+
+entity DailyPuzzle {
+    day: String
+    outline: Set<Cell>
+    rooms: List<RoomBrief>        -- played in this order
+    wishes: Set<ClientWish>
+}
+
+entity Attempt {
+    player: Player
+    puzzle: DailyPuzzle
+    number: Integer
+    status: placing_front_door | furnishing | closing_room | finished | abandoned
+    room_number: Integer
+    card_number: Integer
+    front_door: Edge?
+    placements: Set<Placement>
+    finished_rooms: Set<Room>
+    score: Integer when status = finished
+    wishes_met: Integer when status = finished
+    empty_rooms: Integer when status = finished
+
+    transitions status {
+        placing_front_door -> furnishing
+        furnishing -> closing_room
+        closing_room -> furnishing
+        closing_room -> finished
+        placing_front_door -> abandoned
+        furnishing -> abandoned
+        closing_room -> abandoned
+        terminal: finished, abandoned
+    }
+}
+
+-- One per player and day, once an attempt has been finished.
+entity DayRecord {
+    player: Player
+    puzzle: DailyPuzzle
+    best: Attempt
+}
+
+------------------------------------------------------------
+-- Config
+------------------------------------------------------------
+
+config {
+    rooms_per_day: Integer = 3
+    cards_per_room: Integer = 4
+    wishes_per_day: Integer = 3
+    minimum_room_squares: Integer = 4
+    points_per_square: Integer = 1
+    empty_room_penalty: Integer = 3
+}
+
+------------------------------------------------------------
+-- Rules
+------------------------------------------------------------
+
+-- The same day always yields the same puzzle for every player, and a
+-- published puzzle never changes. A new day begins at the player's local
+-- midnight.
+rule PublishDailyPuzzle {
+    when: DayBegins(day)
+
+    requires: not exists DailyPuzzle{day: day}
+
+    ensures: DailyPuzzle.created(
+        day: day,
+        outline: generated_outline(day),
+        rooms: generated_rooms(day, config.rooms_per_day, config.cards_per_room),
+        wishes: generated_wishes(day, config.wishes_per_day)
+    )
+
+    @guidance
+        -- Generate only puzzles in which every room can be drawn at
+        -- minimum size and every wish can be met.
+}
+
+-- Today's and past puzzles are playable. An attempt left open can be
+-- resumed, also after its day has ended; starting a new one abandons it.
+rule StartAttempt {
+    when: PlayerStartsPuzzle(player, puzzle)
+
+    let earlier = Attempts where player = player and puzzle = puzzle
+
+    ensures:
+        for a in earlier where status in {placing_front_door, furnishing, closing_room}:
+            a.status = abandoned
+    ensures: Attempt.created(
+        player: player,
+        puzzle: puzzle,
+        number: earlier.count + 1,
+        status: placing_front_door,
+        room_number: 1,
+        card_number: 1,
+        placements: {},
+        finished_rooms: {}
+    )
+}
+
+-- Any edge of the outer wall. The square inside the door belongs to the
+-- hallway for the whole attempt.
+rule PlaceFrontDoor {
+    when: PlayerPlacesFrontDoor(player, attempt, door)
+
+    requires: attempt.status = placing_front_door
+    requires: on_outer_wall(attempt.puzzle, door)
+
+    ensures:
+        attempt.front_door = door
+        attempt.status = furnishing
+}
+
+-- The player picks one of the card's two variants. Pieces may be turned
+-- in quarter turns and mirrored. Furniture never overlaps furniture or
+-- clearance; clearance squares may overlap each other.
+-- Access: every clearance square is reachable from the room door over
+-- free squares; a piece without clearance squares has at least one
+-- reachable free square beside it.
+rule PlaceFurniture {
+    when: PlayerPlacesFurniture(player, attempt, placement)
+
+    requires: attempt.status = furnishing
+    requires: placement.room_number = attempt.room_number
+    requires: is_variant_of_current_card(attempt, placement.furniture)
+    requires: is_legal_placement(attempt, placement)
+    -- Never a dead end: a legal room with a door, leaving a legal hallway
+    -- and space for later rooms, must still exist after this piece.
+    requires: leaves_room_closable(attempt, placement)
+
+    ensures:
+        attempt.placements.add(placement)
+        if is_last_card_of_room(attempt):
+            attempt.status = closing_room
+        else:
+            attempt.card_number = attempt.card_number + 1
+}
+
+-- Skipping is always allowed and costs only the piece's points.
+rule SkipCard {
+    when: PlayerSkipsCard(player, attempt)
+
+    requires: attempt.status = furnishing
+    -- Skipping takes up no space, so it can never cause a dead end.
+
+    ensures:
+        if is_last_card_of_room(attempt):
+            attempt.status = closing_room
+        else:
+            attempt.card_number = attempt.card_number + 1
+}
+
+-- A legal room is one connected area of at least minimum_room_squares,
+-- overlapping no other room, holding all of its own pieces and their
+-- clearance and nothing else. Its door opens onto the hallway, and access
+-- holds from that door. The hallway is every square outside all rooms: it
+-- stays one connected area touching the front door and every room door.
+-- A room whose cards were all skipped is still drawn.
+rule CloseRoom {
+    when: PlayerClosesRoom(player, attempt, room)
+
+    requires: attempt.status = closing_room
+    requires: not is_last_room(attempt)
+    requires: room.room_number = attempt.room_number
+    requires: is_legal_room(attempt, room)
+    requires: leaves_space_for_remaining_rooms(attempt, room)
+
+    ensures:
+        attempt.finished_rooms.add(room)
+        attempt.room_number = attempt.room_number + 1
+        attempt.card_number = 1
+        attempt.status = furnishing
+}
+
+rule CloseLastRoom {
+    when: PlayerClosesRoom(player, attempt, room)
+
+    requires: attempt.status = closing_room
+    requires: is_last_room(attempt)
+    requires: room.room_number = attempt.room_number
+    requires: is_legal_room(attempt, room)
+
+    ensures:
+        attempt.finished_rooms.add(room)
+        attempt.status = finished
+        attempt.wishes_met = count_met_wishes(attempt)
+        attempt.empty_rooms = count_empty_rooms(attempt)
+        attempt.score = at_least_zero(
+            covered_square_count(attempt.placements) * config.points_per_square
+            + wish_bonus(attempt)
+            - count_empty_rooms(attempt) * config.empty_room_penalty
+        )
+}
+
+rule AbandonAttempt {
+    when: PlayerAbandonsAttempt(player, attempt)
+
+    requires: attempt.status in {placing_front_door, furnishing, closing_room}
+
+    ensures: attempt.status = abandoned
+}
+
+rule RecordFirstResult {
+    when: attempt: Attempt.status transitions_to finished
+
+    requires: not exists DayRecord{player: attempt.player, puzzle: attempt.puzzle}
+
+    ensures: DayRecord.created(
+        player: attempt.player,
+        puzzle: attempt.puzzle,
+        best: attempt
+    )
+}
+
+-- Only a strictly higher score replaces the best; ties keep the earlier.
+rule RecordBetterResult {
+    when: attempt: Attempt.status transitions_to finished
+
+    let record = DayRecord{player: attempt.player, puzzle: attempt.puzzle}
+
+    requires: exists record
+    requires: attempt.score > record.best.score
+
+    ensures: record.best = attempt
+}
+
+------------------------------------------------------------
+-- Surfaces
+------------------------------------------------------------
+
+surface PuzzleChoice {
+    facing viewer: Player
+    context puzzle: DailyPuzzle
+
+    exposes:
+        puzzle.day
+
+    provides:
+        PlayerStartsPuzzle(viewer, puzzle)
+
+    @guarantee SameForEveryone
+        -- Flat, rooms, cards, card order and wishes are identical for
+        -- every player and every attempt of a given day.
+
+    @guarantee OneCardAtATime
+        -- Within an attempt, later cards stay hidden until the current
+        -- card is placed or skipped, and placed pieces never move.
+}
+
+surface AttemptInPlay {
+    facing viewer: Player
+    context attempt: Attempt where player = viewer
+
+    exposes:
+        attempt.number
+        attempt.status
+        attempt.room_number
+        attempt.card_number
+        attempt.puzzle.outline
+        attempt.puzzle.wishes
+        attempt.front_door
+        attempt.placements
+        attempt.finished_rooms
+        attempt.score when attempt.status = finished
+        attempt.wishes_met when attempt.status = finished
+        attempt.empty_rooms when attempt.status = finished
+
+    provides:
+        PlayerPlacesFrontDoor(viewer, attempt, door)
+        PlayerPlacesFurniture(viewer, attempt, placement)
+        PlayerSkipsCard(viewer, attempt)
+        PlayerClosesRoom(viewer, attempt, room)
+        PlayerAbandonsAttempt(viewer, attempt)
+
+    @guarantee RefusalsExplained
+        -- A refused placement or room tells the player why.
+}
+
+-- What the player can copy and send. It never reveals the layout.
+surface ShareableResult {
+    facing viewer: Player
+    context record: DayRecord where player = viewer
+
+    exposes:
+        record.puzzle.day
+        record.best.score
+        record.best.wishes_met
+        record.best.empty_rooms
+        record.best.number
+
+    @guarantee NoSpoilers
+        -- The shared text contains no positions, pieces or walls.
+}
