@@ -7,6 +7,7 @@ An original solo daily room-furnishing puzzle. Working title.
 - `squeeze-inn.allium`: what the game does. The source of truth for behaviour.
 - `prototype/engine.js`: rules, no DOM. `prototype/app.js`: screen and input.
 - `prototype/test/`: rule tests. `tests/browser/`: phone and desktop tests.
+- The repository is public: no secrets or personal data in files or commits.
 - `docs/plan.md`, `docs/software-factory.md`: where this is going.
 
 ## Commands

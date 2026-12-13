@@ -18,8 +18,8 @@ Goal: you describe a change, an agent builds it, machines check it, you judge it
 | CI (GitHub Actions) | Run all checks on every pull request | Done |
 | Agent runner (Claude Code GitHub Action) | Turn an issue into a pull request | Set up, switched off |
 | Automated code review | Second look before yours | Set up, switched off |
-| Preview and hosting | Play each change on your phone | Manual claude.ai page |
-| Merge gate | Nothing reaches `main` unchecked | Missing |
+| Preview and hosting | Play `main` on your phone; screenshots per pull request | GitHub Pages |
+| Merge gate | Nothing reaches `main` unchecked | Branch protection |
 
 ## Needed from you
 
@@ -28,13 +28,13 @@ Goal: you describe a change, an agent builds it, machines check it, you judge it
    or `ANTHROPIC_API_KEY` (billed per use). Never paste it into a chat or file.
 2. **GitHub token permissions** for this repo: Contents, Issues, Pull requests
    and Workflows, read and write. Allow Actions to open pull requests.
-3. **Hosting choice.** On GitHub Free, Pages needs a public repository. To stay
-   private, use a host that deploys from private repos (e.g. Cloudflare Pages).
+3. **Hosting:** the repository is public. Set Settings -> Pages -> Source to
+   "GitHub Actions" once.
 4. **A budget limit** for agent runs and CI minutes.
 
 ## Rules for the factory
 
-- Only you merge. GitHub may not enforce this on a free private repository.
+- Only you merge. Changes reach `main` through a pull request that passes CI.
 - A change to game behaviour updates the specification in the same pull request.
 - Agents do not weaken or delete tests to get a pass.
 - Fun, difficulty and looks are judged by people, not by tests.
