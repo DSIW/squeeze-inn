@@ -18,8 +18,8 @@ Goal: you describe a change, an agent builds it, machines check it, you judge it
 | CI (GitHub Actions) | Run all checks on every pull request | Done |
 | Agent runner (Claude Code GitHub Action) | Turn an issue into a pull request | Set up, switched off |
 | Automated code review | Second look before yours | Set up, switched off |
-| Preview and hosting | Play `main` on your phone; screenshots per pull request | GitHub Pages |
-| Merge gate | Nothing reaches `main` unchecked | Branch protection |
+| Preview and hosting | Play `main` on your phone; screenshots per pull request | GitHub Pages, to be switched on |
+| Merge gate | Nothing reaches `main` unchecked | Branch protection, to be switched on |
 
 ## Needed from you
 
