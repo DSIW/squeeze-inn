@@ -1,4 +1,4 @@
-// Game rules for the Squeeze Inn prototype. No DOM access. See ../squeeze-inn.allium.
+// Game rules for Squeeze Inn. No DOM access. See ../squeeze-inn.allium.
 (function (root) {
   'use strict';
 

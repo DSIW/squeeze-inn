@@ -22,14 +22,11 @@ Backend, TypeScript, offline or app-store packaging, translations, sound, and
 how live Duett play works. Asynchronous Duett needs none of these: two players
 open the same challenge and compare scores.
 
-## Prototype or product?
+## From prototype to product
 
-Do not rewrite. The split between rules and screen is what a product needs, so
-this code becomes the implementation.
-
-Promote it once this set of changes is merged, in one small change of its own:
-rename `prototype/` to `game/` and drop the word "prototype". From then on it is
-held to product standards: every change has tests and matches the spec.
+The first prototype was not rewritten: the split between rules and screen is
+what a product needs. It now lives in `game/` and is held to product standards:
+every change has tests and matches the spec.
 
 Still missing for version 1: challenges and levels, rule introductions, the
 challenge list and target scores. If playtests show the core loop is not fun,

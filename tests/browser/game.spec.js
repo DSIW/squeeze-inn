@@ -2,7 +2,7 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { test, expect } = require('@playwright/test');
 
-const PAGE = pathToFileURL(path.join(__dirname, '../../prototype/index.html')).href;
+const PAGE = pathToFileURL(path.join(__dirname, '../../game/index.html')).href;
 const at = (x, y) => y * 12 + x;
 
 // SVG lines have an empty box on one axis, so aim at the middle by coordinates.
