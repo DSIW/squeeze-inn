@@ -34,7 +34,15 @@ Each level adds one idea. Proposed ladder:
 | 5 | Irregular outline, little space | Three rooms | about 12 |
 
 Aim: two challenges per level. A challenge has a fixed outline, rooms, cards and
-card order. It can be replayed; the best score is kept on the device.
+card order, and the room order is fixed. It can be replayed; the best score is
+kept on the device.
+
+Each challenge has two target scores: reaching the first **completes** it, the
+second marks it **mastered**. Targets are set per challenge from test play.
+
+Choosing between the two variants should matter through space and shape: flats
+are designed tight, so a bigger piece costs room needed later. Playtests check
+this.
 
 ## Rules for version 1
 
@@ -69,7 +77,7 @@ Changed:
 | M3 | The preview explains itself | It shows before the click whether a piece is refused or would score nothing, and why |
 | M4 | Undo | Any placement or skip in the current room can be taken back |
 | M5 | Level introduction | Each new rule is shown once, with an example, and can be reopened |
-| M6 | Challenge list | Levels, completion and best score are visible |
+| M6 | Challenge list | Levels, completed, mastered and best score are visible |
 | M7 | Comfortable on a phone | Names are readable; all controls work by touch and are explained for touch |
 
 ### Should
@@ -109,9 +117,7 @@ Found by reading the code and screenshots. Playtest findings still need adding.
 | Question | Why it matters |
 |---|---|
 | Should rooms have a size or shape limit? | A room may be any connected shape and size |
-| Without wishes, is choosing a variant still interesting? | Bigger scores more; the only cost is space |
 | Is "one free square beside it" enough access? | A large piece counts as reachable from one corner |
-| Should the player choose the room order? | It is fixed today; choosing adds planning |
 | Should mirroring always be allowed? | Proposal: free in early levels, limited later |
 
 ## Open decisions
@@ -119,7 +125,6 @@ Found by reading the code and screenshots. Playtest findings still need adding.
 | Decision | Proposal |
 |---|---|
 | Keep "Suggest walls"? | Drop it for now; it depends on the dead-end search |
-| Target scores per challenge (for example three stars)? | Decide after the first playtest |
 | Language of the first release | English first, German later |
 
 ## Success check
@@ -130,6 +135,7 @@ was refused, and wants to try the next level.
 ## Later
 
 - Furniture that must stand against a wall, as a new idea for a later level
+- Player chooses the room order (fixed for now)
 - **Duett mode:** two players. Still to be defined: one shared flat or two,
   cooperative or competing, same device or online.
 - Daily puzzle with a generator and a shareable result
