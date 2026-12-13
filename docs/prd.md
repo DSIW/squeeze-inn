@@ -57,14 +57,17 @@ Changed:
 - **Only the impossible is refused:** overlaps, covering a square that must stay
   free, pieces outside the flat or in a finished room, the square inside the
   front door.
-- **Unreachable furniture is allowed.** It turns grey, says why, and scores
-  nothing. The mark is provisional until the room's walls are drawn.
+- **Only pieces that require free space need to be reachable,** such as a sofa
+  or a bed: all their free squares must be reachable from the room's door.
+  Pieces without free squares, such as plants, always score, even boxed in.
+- **An unreachable piece of that kind is allowed.** It turns grey, says why, and
+  scores nothing. The mark is provisional until the room's walls are drawn.
 - **Walls must be valid,** with live feedback on what is wrong.
 - **No prediction of dead ends.** A room with no pieces, or for which no valid
   walls can be drawn, is left out and costs 3 points. Leaving a room out is
   always possible, so nobody gets stuck.
 - **Undo** reaches any step in the current room. Finished rooms stay finished.
-- Score is reachable furniture squares, minus 3 per room left out. No wishes.
+- Score is furniture squares that count, minus 3 per room left out. No wishes.
 
 ## Requirements
 
@@ -117,7 +120,7 @@ Found by reading the code and screenshots. Playtest findings still need adding.
 | Question | Why it matters |
 |---|---|
 | Should rooms have a size or shape limit? | A room may be any connected shape and size |
-| Is "one free square beside it" enough access? | A large piece counts as reachable from one corner |
+| Which pieces require free space? | It now decides both space and reachability; set per piece |
 | Should mirroring always be allowed? | Proposal: free in early levels, limited later |
 
 ## Open decisions
