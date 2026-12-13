@@ -1,25 +1,25 @@
 # Squeeze Inn: plan
 
-Squeeze Inn (working title) is an original solo daily room-furnishing puzzle.
-Rules: [`../squeeze-inn.allium`](../squeeze-inn.allium). Factory:
+Requirements: [`prd.md`](prd.md). Factory:
 [`software-factory.md`](software-factory.md).
 
 ## Done
 
-- Rules specification for the solo daily puzzle
+- First rules specification (daily puzzle)
 - Browser prototype with one hand-made puzzle, playable on a phone
+- Automatic checks for the specification, rules and screens
 
 ## Next
 
 | Step | Goal | Done when |
 |---|---|---|
-| 1. Playtest | Find out whether it is fun | Answers on wall drawing, game length and whether wishes matter |
-| 2. Factory | Changes are built, checked and previewed automatically | A small issue reaches a preview without manual steps before review |
-| 3. Daily generator | A new, solvable, interesting puzzle every day | Same day gives the same puzzle; every wish can be met |
-| 4. Complete the spec | Past days, resume, results history, sharing | Prototype matches the specification |
-| 5. Release | Final name, art, sound, hosting | Public link that strangers can play |
-
-Step 1 comes first: its answers may change the rules, and so steps 3 and 4.
+| 1. Agree the PRD | Scope and open decisions settled | This draft is merged |
+| 2. Update the spec | Fixed challenges, undo, no wishes | Spec matches the PRD and passes its check |
+| 3. Understandable moves | Reasons, highlights, preview, undo (M1 to M4) | A tester can say why a move was refused |
+| 4. Rule review | Answer the rule questions by playtesting | Decisions recorded in the spec |
+| 5. Challenges | Levels, introductions, challenge list (M5, M6) | Ten challenges, each checked as solvable |
+| 6. Phone polish | Readable and comfortable by touch (M7) | Screenshots and a real-phone test pass |
+| 7. Release | Final name, art, sound | Public link that strangers can play |
 
 ## Before a public release
 
@@ -27,6 +27,7 @@ Step 1 comes first: its answers may change the rules, and so steps 3 and 4.
 - Own art, sound and rule text only
 - Legal pages (for a German publisher: imprint and privacy notice; get advice)
 
-## Later, not in the first version
+## Later
 
-Live multiplayer, scenario campaign, accounts and leaderboards.
+Daily puzzle, bonus rules, Duett mode and other ideas: see
+[`prd.md`](prd.md#later).
