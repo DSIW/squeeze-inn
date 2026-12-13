@@ -278,6 +278,7 @@ rule CloseRoom {
 rule LeaveRoomOut {
     when: PlayerLeavesRoomOut(player, attempt)
 
+    requires: attempt.challenge.draws_walls
     requires: attempt.status in {furnishing, closing_room}
 
     ensures: RoomLeftOut(attempt)

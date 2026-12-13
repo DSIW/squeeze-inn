@@ -1,12 +1,13 @@
 # Squeeze Inn
 
 An original room-furnishing puzzle with fixed challenges. Working title.
-Requirements: `docs/prd.md`. The game does not yet cover all of the spec.
+Requirements: `docs/prd.md`.
 
 ## Layout
 
 - `squeeze-inn.allium`: what the game does. The source of truth for behaviour.
 - `game/engine.js`: rules, no DOM. `game/app.js`: screen and input.
+- `game/challenges.js`: the challenges. After a change: `node game/test/find-solutions.js`.
 - `game/test/`: rule tests. `tests/browser/`: phone and desktop tests.
 - The repository is public: no secrets or personal data in files or commits.
 - `docs/plan.md`, `docs/software-factory.md`: where this is going.

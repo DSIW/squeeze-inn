@@ -95,12 +95,17 @@ Changed:
 
 ## Status
 
-M1 to M4 are in the game: reasons and highlighted squares for every
-problem, an explaining preview, grey unreachable pieces and undo. M7 (phone) is
-partly there and needs testing by hand. M5 and M6 (introductions, challenge
-list) and the challenges themselves are still missing.
+M1 to M6 are built: explanations, highlights, preview, undo, level
+introductions and the challenge list, with ten challenges. M7 (phone) still
+needs testing by hand.
 
-Playtest findings go here.
+To check by playtesting:
+
+- Target scores come from a computer search, not from players: completing is 70%
+  of the best game found, mastering 90%.
+- The two level 5 flats are not tight: the best game found places the larger
+  piece on every card.
+- The last card of a level 1 or 2 challenge finishes it and cannot be undone.
 
 ### Rules to review
 

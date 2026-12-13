@@ -1,10 +1,10 @@
-// One hand-made puzzle. '#' furniture, 'o' square that must stay free.
+// A larger flat used by the rule tests. '#' furniture, 'o' square that must stay free.
 // Only pieces with a free square need to be reachable.
-(function (root) {
+(function () {
   const f = (name, ...shape) => ({ name, shape });
 
   const puzzle = {
-    day: 'Prototype 1',
+    walls: true,
     outline: [
       '##########..',
       '############',
@@ -38,6 +38,5 @@
     ],
   };
 
-  if (typeof module !== 'undefined') module.exports = puzzle;
-  else root.PUZZLE = puzzle;
-})(this);
+  module.exports = puzzle;
+}());

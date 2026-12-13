@@ -1,20 +1,27 @@
 (function () {
   'use strict';
-  const E = window.Engine, P = window.PUZZLE, B = E.board(P);
+  const E = window.Engine;
+  const { levels, list } = window.CHALLENGES;
   const SIZE = 48;
-  const KEY = 'squeeze-inn:v2:' + P.day;
+  const KEY = 'squeeze-inn:v3';
   const $ = id => document.getElementById(id);
-  const xy = c => [(c % B.width) * SIZE, Math.floor(c / B.width) * SIZE];
 
-  let saved = { game: E.newGame(), attempt: 1, best: null };
-  try { saved = JSON.parse(localStorage.getItem(KEY)) || saved; } catch (e) { /* start fresh */ }
+  // Everything worth keeping: the open challenge, introductions already seen,
+  // and per challenge the game in progress, attempt number and best score.
+  let store = { current: null, seen: [], records: {} };
+  try { store = JSON.parse(localStorage.getItem(KEY)) || store; } catch (e) { /* start fresh */ }
+
+  // The open challenge (P), its board (B) and its record (saved).
+  let P = null, B = null, saved = null;
+  const xy = c => [(c % B.width) * SIZE, Math.floor(c / B.width) * SIZE];
+  let intro = false;
 
   // Screen state. Everything about the game itself is in saved.game.
   let variant = 0, turns = 0, hover = null, painting = null, armed = null;
   let selection = new Set();
   let error = null;                       // { error, cells } from a refused action
 
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { /* play on without saving */ } };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { /* play on without saving */ } };
   const clearFeedback = () => { error = null; armed = null; };
 
   function resetSelection() {
@@ -30,8 +37,7 @@
     clearFeedback();
     resetSelection();
     if (saved.game.status === 'finished') {
-      const r = saved.game.result;
-      if (!saved.best || r.total > saved.best.total) saved.best = { ...r, attempt: saved.attempt };
+      saved.best = Math.max(saved.best ?? 0, saved.game.result.total);
     }
     save();
     render();
@@ -100,10 +106,10 @@
       + text.split(' ').map((word, i) => `<tspan x="${x + 5}" dy="${i ? 14 : 0}">${word}</tspan>`).join('') + '</text>';
   }
 
-  function walls(cells) {
+  function outline(cells, cls) {
     const set = new Set(cells);
     return cells.flatMap(c => Object.keys(E.SIDES)
-      .filter(s => !set.has(E.step(B, c, s))).map(s => line(c, s, 'wall'))).join('');
+      .filter(s => !set.has(E.step(B, c, s))).map(s => line(c, s, cls))).join('');
   }
 
   function drawBoard(view) {
@@ -118,10 +124,11 @@
     g.pieces.forEach(p => {
       const dead = lost.has(p) ? ' dead' : '';
       out += p.clear.map(c => rect(c, 'clear' + dead, 8)).join('');
-      out += p.cells.map(c => rect(c, 'piece' + dead, 3)).join('');
+      out += p.cells.map(c => rect(c, 'piece' + dead, 0)).join('');
+      out += outline(p.cells, 'piece-edge');
     });
     g.pieces.forEach(p => { out += label(p.cells[0], p.name, 'name'); });
-    g.rooms.forEach(r => {
+    if (P.walls) g.rooms.forEach(r => {
       const free = r.cells.find(c => !g.pieces.some(p => p.cells.includes(c)));
       if (free !== undefined) out += label(free, P.rooms[r.room].name, 'room-name');
     });
@@ -134,7 +141,7 @@
     B.inside.forEach(c => Object.keys(E.SIDES).forEach(s => {
       if (!B.inside.has(E.step(B, c, s))) out += line(c, s, 'wall');
     }));
-    g.rooms.forEach(r => { out += walls(r.cells) + line(r.door.cell, r.door.side, 'door'); });
+    if (P.walls) g.rooms.forEach(r => { out += outline(r.cells, 'wall') + line(r.door.cell, r.door.side, 'door'); });
     if (g.frontDoor) out += line(g.frontDoor.cell, g.frontDoor.side, 'door');
 
     if (g.status === 'door') {
@@ -147,7 +154,9 @@
       out += line(d.cell, d.side, cls, `data-door="${d.cell}:${d.side}"`);
     });
     const svg = $('board');
-    svg.setAttribute('viewBox', `-8 -8 ${B.width * SIZE + 16} ${B.height * SIZE + 16}`);
+    // Small flats keep the square size of an 8 wide one.
+    const width = Math.max(B.width, 8) * SIZE;
+    svg.setAttribute('viewBox', `${-(width - B.width * SIZE) / 2 - 8} -8 ${width + 16} ${B.height * SIZE + 16}`);
     svg.innerHTML = out;
   }
 
@@ -174,18 +183,22 @@
         const item = E.variant(P, g, i);
         return `<button data-variant="${i}" aria-pressed="${i === variant}">${preview(item)}<br>${item.name}</button>`;
       }).join('');
+      if (!P.walls && g.card + 1 === room.cards.length) help += ' This is the last card: it finishes the challenge.';
       actions = button('turn', 'Turn (R)') + button('skip', 'Skip card');
     } else if (g.status === 'closing') {
       heading = `${room.name}: draw the walls`;
       help = 'Tap or drag to mark the room’s squares, then choose an orange edge for the door. A finished room cannot be changed.';
     } else {
       const r = g.result;
-      heading = `Finished: ${r.total} points`;
+      const verdict = r.total >= P.master ? 'Mastered' : r.total >= P.complete ? 'Completed' : 'Not completed yet';
+      heading = `${verdict}: ${r.total} points`;
       help = `${r.squares} furniture squares count, ${r.notReachable} are not reachable, ${r.leftOut} room(s) left out at -3 each.`
         + (r.squares - 3 * r.leftOut < 0 ? ' The total never goes below 0.' : '');
+      const after = list[list.indexOf(P) + 1];
+      if (after) actions = button('next', `Next: ${after.title}`);
     }
     if (E.canUndo(g)) actions += button('undo', 'Undo');
-    if (g.status === 'furnishing' || g.status === 'closing') actions += button('leave', 'Leave room out (-3)');
+    if (P.walls && (g.status === 'furnishing' || g.status === 'closing')) actions += button('leave', 'Leave room out (-3)');
     if (g.leftOut.length) help += ` Left out: ${g.leftOut.map(i => P.rooms[i].name).join(', ')}.`;
 
     $('heading').textContent = heading;
@@ -194,18 +207,78 @@
     $('actions').innerHTML = actions;
     $('message').textContent = view.notes.join(' ');
 
-    let record = `Attempt ${saved.attempt}. ` + (saved.best ? `Best: ${saved.best.total} points.` : 'No finished attempt yet.');
-    if (saved.best) {
-      record += `<br>Share:<textarea readonly rows="2">Squeeze Inn · ${P.day} · ${saved.best.total} points · rooms left out ${saved.best.leftOut} · attempt ${saved.best.attempt}</textarea>`;
-    }
-    $('record').innerHTML = record;
+    $('title').textContent = `Level ${P.level}: ${P.title}`;
+    $('record').textContent = `Complete at ${P.complete}, master at ${P.master}. Attempt ${saved.attempt}. `
+      + (saved.best === null ? 'No finished attempt yet.' : `Best: ${saved.best}.`);
     $('restart').textContent = armed && armed.key === 'restart' ? 'Tap again to confirm' : 'New attempt';
   }
 
+  const exampleSvg = rows => {
+    const cells = E.orient(rows, 0);
+    const w = Math.max(...cells.map(c => c.x)) + 1, h = Math.max(...cells.map(c => c.y)) + 1;
+    return `<svg width="${w * 28}" height="${h * 28}" aria-hidden="true">` + cells.map(c =>
+      `<rect class="${c.ch === '#' ? 'piece' : 'clear'}" x="${c.x * 28 + 3}" y="${c.y * 28 + 3}" width="22" height="22"/>`).join('') + '</svg>';
+  };
+
+  function drawList() {
+    $('levels').innerHTML = levels.map((level, i) => `<section><strong>Level ${i + 1}: ${level.title}</strong><div class="row">`
+      + list.filter(c => c.level === i + 1).map(c => {
+        const r = store.records[c.id];
+        const best = r && r.best !== null ? r.best : null;
+        const mark = best === null ? '' : best >= c.master ? '★ Mastered' : best >= c.complete ? '✓ Completed' : 'Not completed';
+        const open = r && !['door', 'finished'].includes(r.game.status) && (c.walls || r.game.card > 0);
+        return `<button class="challenge" data-challenge="${c.id}">${c.title}<br><small>`
+          + (best === null ? `Target ${c.complete}` : `${mark} · best ${best}`)
+          + (open ? ' · in progress' : '') + '</small></button>';
+      }).join('') + '</div></section>').join('');
+  }
+
   function render() {
+    $('list').hidden = P !== null;
+    $('play').hidden = P === null;
+    $('back').hidden = P === null;
+    if (!P) {
+      $('title').textContent = 'Challenges';
+      return drawList();
+    }
+    const level = levels[P.level - 1];
+    $('intro').hidden = !intro;
+    $('game').hidden = intro;
+    if (intro) {
+      $('title').textContent = `Level ${P.level}: ${P.title}`;
+      $('intro-title').textContent = level.title;
+      $('intro-text').textContent = level.text;
+      $('intro-example').innerHTML = exampleSvg(level.example);
+      return;
+    }
     const view = feedback();
     drawBoard(view);
     drawPanel(view);
+  }
+
+  // ---- moving between challenges ----
+  const fresh = challenge => ({ game: E.newGame(challenge), attempt: 1, best: null });
+
+  function forget() {
+    $('report-text').hidden = true;
+    $('report').textContent = 'Copy game report';
+    variant = 0; turns = 0; hover = null; painting = null;
+    clearFeedback();
+  }
+
+  // Opens a challenge where it was left. null shows the list.
+  function open(id) {
+    P = list.find(c => c.id === id) || null;
+    store.current = P && P.id;
+    forget();
+    if (P) {
+      B = E.board(P);
+      saved = store.records[P.id] || (store.records[P.id] = fresh(P));
+      intro = !store.seen.includes(P.level);
+      resetSelection();
+    }
+    save();
+    render();
   }
 
   // ---- input ----
@@ -219,6 +292,7 @@
   }
 
   const act = {
+    next: () => open(list[list.indexOf(P) + 1].id),
     turn: () => { turns = (turns + 1) % 4; clearFeedback(); render(); },
     skip: () => apply(E.skip(P, saved.game)),
     undo: () => apply(E.undo(P, saved.game)),
@@ -291,21 +365,45 @@
     if (chosen) act[chosen.dataset.act]();
   });
   window.addEventListener('keydown', e => {
-    if (saved.game.status !== 'furnishing' || e.ctrlKey || e.metaKey) return;
+    if (!P || intro || saved.game.status !== 'furnishing' || e.ctrlKey || e.metaKey) return;
     if (e.key === 'r' || e.key === 'R') act.turn();
   });
+  $('levels').addEventListener('click', e => {
+    const chosen = e.target.closest('[data-challenge]');
+    if (chosen) open(chosen.dataset.challenge);
+  });
+  $('back').addEventListener('click', () => open(null));
+  $('how').addEventListener('click', () => { intro = true; clearFeedback(); render(); });
+  $('got-it').addEventListener('click', () => {
+    if (!store.seen.includes(P.level)) store.seen.push(P.level);
+    intro = false;
+    save();
+    render();
+  });
+  $('report').addEventListener('click', () => {
+    const text = 'Squeeze Inn game report\n' + JSON.stringify({
+      challenge: P.id, attempt: saved.attempt, width: window.innerWidth,
+      message: $('message').textContent, marked: [...selection], game: saved.game,
+    });
+    const box = $('report-text');
+    box.value = text;
+    box.hidden = false;
+    const copied = ok => { $('report').textContent = ok ? 'Copied' : 'Select the text below and copy it'; };
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => copied(true), () => copied(false));
+    else copied(false);
+    box.select();
+  });
   $('restart').addEventListener('click', () => {
-    const playing = saved.game.status !== 'finished' && saved.game.status !== 'door';
+    const g = saved.game;
+    const playing = g.status !== 'finished' && g.status !== 'door' && (P.walls || g.card > 0);
     if (playing && !confirmed('restart', 'Starting over abandons this attempt.')) return;
     saved.attempt += 1;
-    saved.game = E.newGame();
-    hover = null;
-    clearFeedback();
+    saved.game = E.newGame(P);
+    forget();
     resetSelection();
     save();
     render();
   });
 
-  resetSelection();
-  render();
+  open(store.current);
 }());

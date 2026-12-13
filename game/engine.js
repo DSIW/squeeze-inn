@@ -57,11 +57,16 @@
   const minus = (a, ...others) => new Set([...a].filter(c => !others.some(o => o.has(c))));
 
   // ---- state (plain JSON, so it can be saved) ----
-  function newGame() {
-    return {
+  // A challenge without walls to draw starts inside its ready-made room.
+  function newGame(puzzle) {
+    const state = {
       status: 'door', room: 0, card: 0, frontDoor: null,
       pieces: [], rooms: [], leftOut: [], result: null,
     };
+    if (puzzle.walls) return state;
+    const [x, y] = puzzle.door.at;
+    const cell = y * board(puzzle).width + x;
+    return { ...state, status: 'furnishing', frontDoor: { cell, side: puzzle.door.side } };
   }
 
   const builtCells = state => new Set(state.rooms.flatMap(r => r.cells));
@@ -100,7 +105,7 @@
       const under = state.pieces.find(p => p.cells.includes(c));
       const needs = solid && state.pieces.find(p => p.clear.includes(c));
       if (room) report(`That space belongs to the finished ${puzzle.rooms[room.room].name}.`, c);
-      else if (c === state.frontDoor.cell) report('Keep the square inside the front door free.', c);
+      else if (c === state.frontDoor.cell) report('Keep the square inside the door free.', c);
       else if (under) {
         report(solid ? `The ${under.name} already stands there.`
           : `The ${item.name} needs free space where the ${under.name} stands.`, c);
@@ -131,7 +136,7 @@
     if (state.frontDoor && (state.status === 'furnishing' || state.status === 'closing')) {
       const open = minus(b.inside, builtCells(state));
       for (const u of cutOff(b, open, state.frontDoor.cell, piecesOfRoom(state, state.room))) {
-        found.push({ ...u, message: `The ${u.piece.name} cannot be reached from the front door yet: it would score 0.` });
+        found.push({ ...u, message: `The ${u.piece.name} cannot be reached from the ${puzzle.walls ? 'front door yet' : 'door'}: it would score 0.` });
       }
     }
     return found;
@@ -231,7 +236,10 @@
 
   function advance(puzzle, state) {
     if (state.card + 1 < puzzle.rooms[state.room].cards.length) return { ...state, card: state.card + 1 };
-    return piecesOfRoom(state, state.room).length ? { ...state, status: 'closing' } : withoutRoom(puzzle, state);
+    if (!piecesOfRoom(state, state.room).length) return withoutRoom(puzzle, state);
+    if (puzzle.walls) return { ...state, status: 'closing' };
+    const whole = { room: state.room, cells: [...board(puzzle).inside], door: state.frontDoor };
+    return nextRoom(puzzle, { ...state, rooms: [...state.rooms, whole] });
   }
 
   function place(puzzle, state, index, turns, anchor) {
@@ -276,7 +284,7 @@
   }
 
   function leaveRoomOut(puzzle, state) {
-    if (state.status !== 'furnishing' && state.status !== 'closing') return { error: 'There is no room to leave out.' };
+    if (!puzzle.walls || state.status !== 'furnishing' && state.status !== 'closing') return { error: 'There is no room to leave out.' };
     return { state: withoutRoom(puzzle, state) };
   }
 

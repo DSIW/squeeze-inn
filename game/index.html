@@ -9,7 +9,14 @@
   :root { --bg:#1d4a8f; --ink:#0f2a52; --card:#fff; --line:#bfd3ee; --blue:#2f6db5; --accent:#f2a33a; --ok:#2e8f63; --bad:#c23b3b; }
   * { box-sizing: border-box; }
   body { margin:0; padding:16px; background:var(--bg); color:var(--ink); font:16px/1.45 system-ui, sans-serif; }
-  h1 { margin:0 0 8px; font-size:1.4rem; color:#fff; }
+  h1 { margin:0; font-size:1.4rem; }
+  header { display:flex; flex-wrap:wrap; gap:12px; align-items:center; color:#fff; margin-bottom:10px; }
+  header button { color:var(--ink); }
+  #report-text { width:100%; font:12px monospace; }
+  [hidden] { display:none !important; }
+  #levels, #intro { max-width:640px; }
+  .challenge { flex:1 1 180px; text-align:left; }
+  p { margin:8px 0; }
   main { display:flex; flex-wrap:wrap; gap:16px; align-items:flex-start; }
   #board { flex:1 1 320px; max-width:640px; background:#e8f1fc; border-radius:8px; touch-action:none; user-select:none; -webkit-tap-highlight-color:transparent; }
   aside { flex:1 1 260px; max-width:380px; }
@@ -19,7 +26,6 @@
   button[aria-pressed="true"] { border-color:var(--blue); background:#dcebfb; box-shadow:0 0 0 2px var(--blue) inset; }
   .row { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; align-items:center; }
   #message { min-height:1.5em; color:var(--bad); font-weight:600; }
-  textarea { width:100%; font:inherit; }
   .cell { fill:#f7faff; stroke:var(--line); }
   .room { fill:#cfe0f7; }
   .selected { fill:#9fc3ee; }
@@ -27,6 +33,7 @@
   .piece.dead { fill:#9aa3ae; }
   .clear { fill:none; stroke:var(--blue); stroke-dasharray:4 4; stroke-width:2; }
   .clear.dead { stroke:#9aa3ae; }
+  .piece-edge { stroke:#f7faff; stroke-width:5; stroke-linecap:round; }
   .reserved { fill:none; stroke:var(--accent); stroke-width:2; stroke-dasharray:3 5; }
   .ghost-ok { fill:var(--ok); opacity:.55; }
   .ghost-warn { fill:#d99a1c; opacity:.65; }
@@ -47,25 +54,39 @@
 </style>
 </head>
 <body>
-<h1>Squeeze Inn</h1>
-<main>
-  <svg id="board" role="img" aria-label="Floor plan"></svg>
-  <aside>
-    <section>
-      <strong id="heading"></strong>
-      <div id="help"></div>
-      <div class="row" id="cards"></div>
-      <div class="row" id="actions"></div>
-      <div id="message" role="status"></div>
-    </section>
-    <section>
-      <div id="record"></div>
-      <div class="row"><button id="restart">New attempt</button></div>
-    </section>
-  </aside>
-</main>
+<header>
+  <h1>Squeeze Inn</h1>
+  <strong id="title"></strong>
+  <button id="back">All challenges</button>
+</header>
+<div id="list"><div id="levels"></div></div>
+<div id="play">
+  <section id="intro">
+    <strong id="intro-title"></strong>
+    <p id="intro-text"></p>
+    <div id="intro-example"></div>
+    <div class="row"><button id="got-it">Got it</button></div>
+  </section>
+  <main id="game">
+    <svg id="board" role="img" aria-label="Floor plan"></svg>
+    <aside>
+      <section>
+        <strong id="heading"></strong>
+        <div id="help"></div>
+        <div class="row" id="cards"></div>
+        <div class="row" id="actions"></div>
+        <div id="message" role="status"></div>
+      </section>
+      <section>
+        <div id="record"></div>
+        <div class="row"><button id="restart">New attempt</button><button id="how">How this works</button><button id="report">Copy game report</button></div>
+        <textarea id="report-text" rows="4" readonly hidden aria-label="Game report"></textarea>
+      </section>
+    </aside>
+  </main>
+</div>
 <script src="engine.js"></script>
-<script src="puzzle.js"></script>
+<script src="challenges.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

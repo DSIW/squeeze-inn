@@ -1,13 +1,21 @@
 # Squeeze Inn
 
-One hand-made puzzle, to find out whether the game is fun. Architecture:
-`../docs/architecture.md`. Rules: `../squeeze-inn.allium`.
+Rules: `../squeeze-inn.allium`. Requirements: `../docs/prd.md`.
+Architecture: `../docs/architecture.md`.
 
 Play: open `index.html` in a browser. No build step, no server.
 
-Test: `node --test test/engine.test.js`
+## Files
 
-## Differences from the spec
+- `engine.js`: rules, no screen code
+- `challenges.js`: the ten challenges and the level introductions
+- `app.js`: screen and input
+- `test/`: rule tests. `solutions.json` holds a winning game per challenge.
 
-One hand-made puzzle instead of levelled challenges: no challenge list, target
-scores, rule introductions or ready-made rooms.
+After changing a challenge, run `node game/test/find-solutions.js` from the
+repository root, check its `complete` and `master` scores, and run `npm test`.
+
+## Feedback
+
+"Copy game report" copies the challenge and every move. Paste it with a
+screenshot and one sentence about what you expected.
