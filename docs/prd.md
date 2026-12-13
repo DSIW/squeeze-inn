@@ -93,28 +93,14 @@ Changed:
 | S3 | A score breakdown, including when the total is cut off at 0 |
 | S4 | Drag a piece onto the board as an alternative to tapping |
 
-## Known problems in the prototype
+## Prototype status
 
-Found by reading the code and screenshots. Playtest findings still need adding.
+M1 to M4 are in the prototype: reasons and highlighted squares for every
+problem, an explaining preview, grey unreachable pieces and undo. M7 (phone) is
+partly there and needs testing by hand. M5 and M6 (introductions, challenge
+list) and the challenges themselves are still missing.
 
-### Explanations
-
-| Today | Problem | In version 1 |
-|---|---|---|
-| "No legal room could be drawn around that. Try another spot." | Gives no reason | Gone with the dead-end check |
-| "The remaining rooms would no longer fit." | Unclear how much space is needed | Gone; a room that does not fit is left out |
-| "These walls would cut the hallway in two." | Does not show where | Highlight the cut-off squares |
-| "Keep the square inside the front door free." | The square is not marked beforehand | Mark it from the start |
-| "That square has to stay free for another piece." | Does not say which piece | Name and highlight it |
-
-### Usability
-
-- If several things are wrong with a placement, only the last one found is reported.
-- An old message stays on screen after turning a piece or changing variant.
-- A piece is positioned by its top-left corner, which may be an empty square.
-- Skip cannot be taken back.
-- Instructions say "click", and the two-tap placing on touch is not explained.
-- Furniture names are tiny and overflow on a phone.
+Playtest findings go here.
 
 ### Rules to review
 
@@ -127,7 +113,6 @@ Found by reading the code and screenshots. Playtest findings still need adding.
 
 | Decision | Proposal |
 |---|---|
-| Keep "Suggest walls"? | Drop it for now; it depends on the dead-end search |
 | Language of the first release | English first, German later |
 | Levels 1 and 2 have no walls: where is the door? | The challenge gives a ready-made room with a door |
 | Can undo move the front door? | No, not for now; "New attempt" does |

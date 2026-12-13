@@ -1,6 +1,7 @@
 # Squeeze Inn: plan
 
-Requirements: [`prd.md`](prd.md). Factory:
+Requirements: [`prd.md`](prd.md). Architecture:
+[`architecture.md`](architecture.md). Factory:
 [`software-factory.md`](software-factory.md).
 
 ## Done
