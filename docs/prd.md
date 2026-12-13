@@ -16,7 +16,7 @@ A small set of **fixed challenges** with rising complexity that a new player can
 learn and finish without help.
 
 **In:** fixed challenges, a short introduction to each new rule, undo, clear
-explanations, phone and desktop.
+feedback, phone and desktop.
 
 **Not in version 1:** daily puzzle, bonus rules (client wishes), accounts,
 leaderboards, multiplayer, Duett mode.
@@ -43,12 +43,20 @@ Kept from the prototype:
 - Cards appear one at a time, each with two variants; you place one or skip.
 - Front door first; after a room's cards you draw its walls and door.
 - Whatever is outside all rooms is the hallway and stays connected.
-- A move that breaks a rule is refused.
 
 Changed:
 
-- Score is furniture squares, minus 3 per empty room. No wishes.
-- Undo is added.
+- **Only the impossible is refused:** overlaps, covering a square that must stay
+  free, pieces outside the flat or in a finished room, the square inside the
+  front door.
+- **Unreachable furniture is allowed.** It turns grey, says why, and scores
+  nothing. The mark is provisional until the room's walls are drawn.
+- **Walls must be valid,** with live feedback on what is wrong.
+- **No prediction of dead ends.** A room with no pieces, or for which no valid
+  walls can be drawn, is left out and costs 3 points. Leaving a room out is
+  always possible, so nobody gets stuck.
+- **Undo** reaches any step in the current room. Finished rooms stay finished.
+- Score is reachable furniture squares, minus 3 per room left out. No wishes.
 
 ## Requirements
 
@@ -56,10 +64,10 @@ Changed:
 
 | ID | Requirement | Done when |
 |---|---|---|
-| M1 | Every refusal says what is wrong and what to do | Each message below is replaced; no generic "try another spot" |
-| M2 | The offending squares are highlighted | Every refusal marks them on the board |
-| M3 | The preview explains itself | A red preview shows its reason before the click |
-| M4 | Undo | The last placement or skip in the current room can be taken back |
+| M1 | Every refusal and grey piece says what is wrong | No message without a cause |
+| M2 | The squares that cause it are highlighted | Visible on the board for every case |
+| M3 | The preview explains itself | It shows before the click whether a piece is refused or would score nothing, and why |
+| M4 | Undo | Any placement or skip in the current room can be taken back |
 | M5 | Level introduction | Each new rule is shown once, with an example, and can be reopened |
 | M6 | Challenge list | Levels, completion and best score are visible |
 | M7 | Comfortable on a phone | Names are readable; all controls work by touch and are explained for touch |
@@ -68,11 +76,10 @@ Changed:
 
 | ID | Requirement |
 |---|---|
-| S1 | Live feedback while drawing walls: what is still missing |
-| S2 | Only offer door positions that are allowed |
-| S3 | Label finished rooms and mark the reserved square inside the front door |
-| S4 | A score breakdown, including when the total is cut off at 0 |
-| S5 | Drag a piece onto the board as an alternative to tapping |
+| S1 | Only offer door positions that are allowed |
+| S2 | Label finished rooms and mark the reserved square inside the front door |
+| S3 | A score breakdown, including when the total is cut off at 0 |
+| S4 | Drag a piece onto the board as an alternative to tapping |
 
 ## Known problems in the prototype
 
@@ -80,11 +87,11 @@ Found by reading the code and screenshots. Playtest findings still need adding.
 
 ### Explanations
 
-| Today | Problem | Proposed |
+| Today | Problem | In version 1 |
 |---|---|---|
-| "No legal room could be drawn around that. Try another spot." | Gives no reason | Name the cause: hallway cut off, door blocked, no space for later rooms, piece unreachable |
+| "No legal room could be drawn around that. Try another spot." | Gives no reason | Gone with the dead-end check |
+| "The remaining rooms would no longer fit." | Unclear how much space is needed | Gone; a room that does not fit is left out |
 | "These walls would cut the hallway in two." | Does not show where | Highlight the cut-off squares |
-| "The remaining rooms would no longer fit." | Unclear how much space is needed | "Leave space for 2 more rooms of at least 4 squares" and highlight what is free |
 | "Keep the square inside the front door free." | The square is not marked beforehand | Mark it from the start |
 | "That square has to stay free for another piece." | Does not say which piece | Name and highlight it |
 
@@ -101,22 +108,17 @@ Found by reading the code and screenshots. Playtest findings still need adding.
 
 | Question | Why it matters |
 |---|---|
-| Should empty rooms still be drawn? | They become tiny 4-square rooms squeezed into corners |
 | Should rooms have a size or shape limit? | A room may be any connected shape and size |
 | Without wishes, is choosing a variant still interesting? | Bigger scores more; the only cost is space |
 | Is "one free square beside it" enough access? | A large piece counts as reachable from one corner |
-| May the dead-end check refuse a legal move? | The search is limited, so it sometimes does; players will see it as a bug |
-
-Fixed challenges help with the last one: each can be checked in advance, and
-the search can be made exhaustive for small levels.
+| Should the player choose the room order? | It is fixed today; choosing adds planning |
+| Should mirroring always be allowed? | Proposal: free in early levels, limited later |
 
 ## Open decisions
 
 | Decision | Proposal |
 |---|---|
-| How far does undo reach? | Any step in the current room, unlimited. Closed rooms stay closed |
-| Does undo conflict with "one card at a time"? | Accept it: replays already reveal the order |
-| Keep "Suggest walls"? | Keep as an optional hint, not on levels 1 to 3 |
+| Keep "Suggest walls"? | Drop it for now; it depends on the dead-end search |
 | Target scores per challenge (for example three stars)? | Decide after the first playtest |
 | Language of the first release | English first, German later |
 
@@ -127,6 +129,7 @@ was refused, and wants to try the next level.
 
 ## Later
 
+- Furniture that must stand against a wall, as a new idea for a later level
 - **Duett mode:** two players. Still to be defined: one shared flat or two,
   cooperative or competing, same device or online.
 - Daily puzzle with a generator and a shareable result
