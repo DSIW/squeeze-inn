@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Squeeze Inn — prototype</title>
+<style>
+  :root { --bg:#f6f1e7; --ink:#2b2a28; --card:#fff; --line:#d8cfbd; --accent:#c4562f; --ok:#3d8b57; --bad:#b83a3a; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:16px; background:var(--bg); color:var(--ink); font:16px/1.45 system-ui, sans-serif; }
+  h1 { margin:0 0 8px; font-size:1.4rem; }
+  main { display:flex; flex-wrap:wrap; gap:16px; align-items:flex-start; }
+  #board { flex:1 1 320px; max-width:640px; touch-action:none; user-select:none; }
+  aside { flex:1 1 260px; max-width:380px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px; margin-bottom:12px; }
+  button { font:inherit; padding:6px 12px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:inherit; cursor:pointer; }
+  button[aria-pressed="true"] { border-color:var(--accent); box-shadow:0 0 0 2px var(--accent) inset; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; align-items:center; }
+  #message { min-height:1.5em; color:var(--bad); font-weight:600; }
+  ul { margin:4px 0; padding-left:20px; }
+  textarea { width:100%; font:inherit; }
+  .cell { fill:#fffdf8; stroke:var(--line); }
+  .room { fill:#f3dfc0; }
+  .selected { fill:#bcd8ee; }
+  .piece { fill:#7a5c45; }
+  .clear { fill:none; stroke:#7a5c45; stroke-dasharray:4 4; stroke-width:2; }
+  .ghost-ok { fill:var(--ok); opacity:.55; }
+  .ghost-bad { fill:var(--bad); opacity:.55; }
+  .wall { stroke:var(--ink); stroke-width:5; stroke-linecap:round; }
+  .door { stroke:var(--accent); stroke-width:8; }
+  .edge { stroke:var(--accent); stroke-width:10; opacity:.3; cursor:pointer; }
+  .edge:hover, .edge.hint { opacity:1; }
+  text { font:11px system-ui, sans-serif; fill:#fff; pointer-events:none; }
+  [data-cell] { cursor:pointer; }
+</style>
+</head>
+<body>
+<h1>Squeeze Inn <small>prototype</small></h1>
+<main>
+  <svg id="board" role="img" aria-label="Floor plan"></svg>
+  <aside>
+    <section>
+      <strong id="heading"></strong>
+      <div id="help"></div>
+      <div class="row" id="cards"></div>
+      <div class="row" id="actions"></div>
+      <div id="message" role="status"></div>
+    </section>
+    <section><strong>Client wishes</strong><ul id="wishes"></ul></section>
+    <section>
+      <div id="record"></div>
+      <div class="row"><button id="restart">New attempt</button></div>
+    </section>
+  </aside>
+</main>
+<script src="engine.js"></script>
+<script src="puzzle.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
