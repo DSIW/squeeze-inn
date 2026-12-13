@@ -27,7 +27,7 @@ Each level adds one idea. Proposed ladder:
 
 | Level | New idea | Flat | Cards |
 |---|---|---|---|
-| 1 | Placing, turning, mirroring | One small room, no walls to draw | about 4 |
+| 1 | Placing and turning | One small room, no walls to draw | about 4 |
 | 2 | Squares that must stay free | One room, no walls to draw | about 5 |
 | 3 | Drawing walls and a door | One room plus hallway | about 5 |
 | 4 | A shared hallway | Two rooms | about 8 |
@@ -54,6 +54,7 @@ Kept from the prototype:
 
 Changed:
 
+- **No mirroring** for now; pieces can only be turned.
 - **Only the impossible is refused:** overlaps, covering a square that must stay
   free, pieces outside the flat or in a finished room, the square inside the
   front door.
@@ -121,7 +122,6 @@ Found by reading the code and screenshots. Playtest findings still need adding.
 |---|---|
 | Should rooms have a size or shape limit? | A room may be any connected shape and size |
 | Which pieces require free space? | It now decides both space and reachability; set per piece |
-| Should mirroring always be allowed? | Proposal: free in early levels, limited later |
 
 ## Open decisions
 
@@ -139,6 +139,7 @@ was refused, and wants to try the next level.
 
 - Furniture that must stand against a wall, as a new idea for a later level
 - Player chooses the room order (fixed for now)
+- Mirroring pieces
 - **Duett mode:** two players. Still to be defined: one shared flat or two,
   cooperative or competing, same device or online.
 - Daily puzzle with a generator and a shareable result
