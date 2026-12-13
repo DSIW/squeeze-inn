@@ -4,18 +4,20 @@
 
   const SIDES = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] };
   const MIN_ROOM = 4;
-  const EMPTY_PENALTY = 3;
+  const LEFT_OUT_PENALTY = 3;
 
-  // ---- shapes: rows of '#' (furniture), 'o' (clearance), '.' (nothing) ----
-  function orient(rows, turns, mirrored) {
+  // ---- shapes: rows of '#' (furniture), 'o' (free square), '.' (nothing) ----
+  // Cells come back in reading order, so the first '#' is the piece's handle.
+  function orient(rows, turns) {
     let cells = [];
     rows.forEach((row, y) => [...row].forEach((ch, x) => {
-      if (ch !== '.') cells.push({ x: mirrored ? -x : x, y, ch });
+      if (ch !== '.') cells.push({ x, y, ch });
     }));
     for (let i = 0; i < turns % 4; i++) cells = cells.map(c => ({ x: -c.y, y: c.x, ch: c.ch }));
     const minX = Math.min(...cells.map(c => c.x));
     const minY = Math.min(...cells.map(c => c.y));
-    return cells.map(c => ({ x: c.x - minX, y: c.y - minY, ch: c.ch }));
+    return cells.map(c => ({ x: c.x - minX, y: c.y - minY, ch: c.ch }))
+      .sort((a, b) => a.y - b.y || a.x - b.x);
   }
 
   // ---- board ----
@@ -52,264 +54,193 @@
     return seen;
   }
 
-  const connected = (b, set) => set.size === 0 || flood(b, set.values().next().value, set).size === set.size;
   const minus = (a, ...others) => new Set([...a].filter(c => !others.some(o => o.has(c))));
 
   // ---- state (plain JSON, so it can be saved) ----
   function newGame() {
     return {
       status: 'door', room: 0, card: 0, frontDoor: null,
-      pieces: [], rooms: [], witness: null, result: null,
+      pieces: [], rooms: [], leftOut: [], result: null,
     };
   }
 
-  const roomCells = state => new Set(state.rooms.flatMap(r => r.cells));
-  const doorOutsides = (b, state) => new Set(state.rooms.map(r => step(b, r.door.cell, r.door.side)));
+  const builtCells = state => new Set(state.rooms.flatMap(r => r.cells));
+  const furnitureCells = pieces => new Set(pieces.flatMap(p => p.cells));
   const piecesOfRoom = (state, room) => state.pieces.filter(p => p.room === room);
-
-  // ---- space for later rooms ----
-  function smallRooms(b, allowed) {
-    const found = new Map();
-    const grow = set => {
-      if (set.length === MIN_ROOM) {
-        found.set([...set].sort((x, y) => x - y).join(), [...set]);
-        return;
-      }
-      for (const c of set) {
-        for (const n of neighbours(b, c)) {
-          if (allowed.has(n) && !set.includes(n) && n > set[0]) grow([...set, n]);
-        }
-      }
-    };
-    for (const c of allowed) grow([c]);
-    return [...found.values()];
-  }
-
-  // Finds `count` minimal rooms that fit into the hallway while the rest stays
-  // connected. Returns the rooms, or null. The search is capped, so it may say
-  // no although an unusual arrangement exists.
-  function reserve(b, hall, keep, front, count) {
-    if (count === 0) return [];
-    const fx = front % b.width, fy = Math.floor(front / b.width);
-    const far = set => set.reduce((s, c) => s + Math.abs(c % b.width - fx) + Math.abs(Math.floor(c / b.width) - fy), 0);
-    const candidates = smallRooms(b, minus(hall, keep)).sort((p, q) => far(q) - far(p));
-    let budget = 4000;
-    const search = (rest, chosen, from) => {
-      if (chosen.length === count) return chosen;
-      for (let i = from; i < candidates.length && budget > 0; i++) {
-        const room = candidates[i];
-        if (!room.every(c => rest.has(c))) continue;
-        budget--;
-        const left = minus(rest, new Set(room));
-        if (!connected(b, left)) continue;
-        const all = [...chosen, room];
-        if (!all.every(r => r.some(c => neighbours(b, c).some(n => left.has(n))))) continue;
-        const done = search(left, all, i + 1);
-        if (done) return done;
-      }
-      return null;
-    };
-    return search(hall, [], 0);
-  }
-
-  // ---- room legality ----
-  function shapeProblem(puzzle, state, cells, pieces) {
-    const b = board(puzzle);
-    const taken = roomCells(state);
-    const front = state.frontDoor.cell;
-    for (const c of cells) {
-      if (!b.inside.has(c)) return 'The room leaves the flat.';
-      if (taken.has(c)) return 'Rooms must not overlap.';
-      if (c === front) return 'The square inside the front door belongs to the hallway.';
-    }
-    if (cells.size < MIN_ROOM) return `A room needs at least ${MIN_ROOM} squares.`;
-    if (!connected(b, cells)) return 'A room must be one connected area.';
-    for (const p of pieces) {
-      if (![...p.cells, ...p.clear].every(c => cells.has(c))) {
-        return `The ${p.name} and its free space must be inside the room.`;
-      }
-    }
-    const hall = minus(b.inside, taken, cells);
-    if (!connected(b, hall)) return 'These walls would cut the hallway in two.';
-    for (const out of doorOutsides(b, state)) {
-      if (!hall.has(out)) return 'These walls would block the door of an earlier room.';
-    }
-    return null;
-  }
-
-  function doorProblem(puzzle, state, cells, door, pieces) {
-    const b = board(puzzle);
-    const out = step(b, door.cell, door.side);
-    const hall = minus(b.inside, roomCells(state), cells);
-    if (!cells.has(door.cell) || out < 0 || !hall.has(out)) return 'The door must lead from the room into the hallway.';
-    const furniture = new Set(pieces.flatMap(p => p.cells));
-    if (furniture.has(door.cell)) return 'Furniture stands in the doorway.';
-    const reached = flood(b, door.cell, minus(cells, furniture));
-    for (const p of pieces) {
-      if (!p.clear.every(c => reached.has(c))) return `You cannot reach the free space of the ${p.name} from the door.`;
-      if (p.clear.length === 0 && !p.cells.some(c => neighbours(b, c).some(n => reached.has(n)))) {
-        return `You cannot walk up to the ${p.name} from the door.`;
-      }
-    }
-    return null;
-  }
-
-  const afterRoom = (state, cells, door) => ({
-    ...state, rooms: [...state.rooms, { cells: [...cells], door }], room: state.room + 1, card: 0,
-  });
-
-  // True if, with this room closed, the next one can still be built. The search
-  // is deterministic, so an accepted room stays acceptable.
-  function laterRoomsFit(puzzle, state, cells, door) {
-    if (state.room + 1 >= puzzle.rooms.length) return true;
-    return findRoom(puzzle, afterRoom(state, cells, door), []) !== null;
-  }
-
-  function roomProblem(puzzle, state, cellList, door) {
-    const cells = new Set(cellList);
-    const pieces = piecesOfRoom(state, state.room);
-    return shapeProblem(puzzle, state, cells, pieces)
-      || doorProblem(puzzle, state, cells, door, pieces)
-      || (laterRoomsFit(puzzle, state, cells, door) ? null : 'The remaining rooms would no longer fit.');
-  }
-
-  // ---- witness: one legal way to close the current room ----
-  function random(seed) {
-    return () => {
-      seed = (seed * 48271) % 2147483647;
-      return seed / 2147483647;
-    };
-  }
-
-  function shuffle(list, rnd) {
-    for (let i = list.length - 1; i > 0; i--) {
-      const j = Math.floor(rnd() * (i + 1));
-      [list[i], list[j]] = [list[j], list[i]];
-    }
-    return list;
-  }
-
-  function join(b, cells, allowed, rnd) {
-    while (!connected(b, cells)) {
-      const part = flood(b, cells.values().next().value, cells);
-      const from = new Map([...part].map(c => [c, null]));
-      const queue = shuffle([...part], rnd);
-      let hit = null;
-      for (let i = 0; i < queue.length && hit === null; i++) {
-        for (const n of shuffle(neighbours(b, queue[i]), rnd)) {
-          if (from.has(n) || !allowed.has(n)) continue;
-          from.set(n, queue[i]);
-          if (cells.has(n)) { hit = n; break; }
-          queue.push(n);
-        }
-      }
-      if (hit === null) return false;
-      for (let c = hit; c !== null; c = from.get(c)) cells.add(c);
-    }
-    return true;
-  }
-
-  function findRoom(puzzle, state, pieces, tries = 60) {
-    const b = board(puzzle);
-    const front = state.frontDoor.cell;
-    const allowed = minus(b.inside, roomCells(state), doorOutsides(b, state), new Set([front]));
-    const required = new Set(pieces.flatMap(p => [...p.cells, ...p.clear]));
-    if (![...required].every(c => allowed.has(c))) return null;
-    const around = [...new Set(pieces.flatMap(p => p.cells.flatMap(c => neighbours(b, c))))].filter(c => allowed.has(c));
-    const rnd = random(12345);
-    const laterSeen = new Map();
-
-    let spare = null;
-    if (required.size === 0) {
-      const hall = minus(b.inside, roomCells(state));
-      const keep = doorOutsides(b, state);
-      keep.add(front);
-      spare = reserve(b, hall, keep, front, puzzle.rooms.length - state.room);
-    }
-
-    for (let t = 0; t < tries; t++) {
-      const cells = new Set(required);
-      if (t % 3 === 1) around.forEach(c => cells.add(c));
-      if (t % 3 === 2) around.forEach(c => { if (rnd() < 0.5) cells.add(c); });
-      if (spare && t < spare.length) spare[t].forEach(c => cells.add(c));
-      if (cells.size === 0) cells.add([...allowed][Math.floor(rnd() * allowed.size)]);
-      if (!join(b, cells, allowed, rnd)) continue;
-      while (cells.size < MIN_ROOM) {
-        const next = [...cells].flatMap(c => neighbours(b, c)).filter(n => allowed.has(n) && !cells.has(n));
-        if (next.length === 0) break;
-        cells.add(next[Math.floor(rnd() * next.length)]);
-      }
-      // Pockets cut off from the front door become part of the room.
-      const hall = minus(b.inside, roomCells(state), cells);
-      const main = flood(b, front, hall);
-      for (const c of hall) if (!main.has(c) && allowed.has(c)) cells.add(c);
-
-      if (shapeProblem(puzzle, state, cells, pieces)) continue;
-      for (const cell of cells) {
-        for (const side of Object.keys(SIDES)) {
-          const door = { cell, side };
-          if (doorProblem(puzzle, state, cells, door, pieces)) continue;
-          const key = `${[...cells].sort((x, y) => x - y).join()}|${step(b, cell, side)}`;
-          if (!laterSeen.has(key)) laterSeen.set(key, laterRoomsFit(puzzle, state, cells, door));
-          if (laterSeen.get(key)) return { cells: [...cells], door };
-        }
-      }
-    }
-    return null;
-  }
-
-  // ---- actions: each returns { state } or { error } ----
-  function placeFrontDoor(puzzle, state, cell, side) {
-    const b = board(puzzle);
-    if (state.status !== 'door') return { error: 'The front door is already placed.' };
-    const out = step(b, cell, side);
-    if (!b.inside.has(cell) || (out >= 0 && b.inside.has(out))) return { error: 'The front door goes into an outer wall.' };
-    const next = { ...state, frontDoor: { cell, side }, status: 'furnishing' };
-    next.witness = findRoom(puzzle, next, []);
-    return next.witness ? { state: next } : { error: 'The rooms would not fit with the front door there.' };
-  }
 
   function variant(puzzle, state, index) {
     return puzzle.rooms[state.room].cards[state.card][index];
   }
 
-  // Cheap checks, usable for a hover preview.
-  function pieceAt(puzzle, state, index, turns, mirrored, anchor) {
+  // ---- placing: only the impossible is refused ----
+  // The anchor square receives the first solid square of the piece.
+  function pieceAt(puzzle, state, index, turns, anchor) {
     const b = board(puzzle);
     const item = variant(puzzle, state, index);
-    const ax = anchor % b.width, ay = Math.floor(anchor / b.width);
-    const piece = { room: state.room, name: item.name, kind: item.kind, cells: [], clear: [] };
-    const taken = roomCells(state);
-    const furniture = new Set(state.pieces.flatMap(p => p.cells));
-    const kept = new Set(state.pieces.flatMap(p => p.clear));
-    let error = null;
-    for (const { x, y, ch } of orient(item.shape, turns, mirrored)) {
-      const cx = ax + x, cy = ay + y;
+    const shape = orient(item.shape, turns);
+    const handle = shape.find(c => c.ch === '#');
+    const piece = { room: state.room, card: state.card, name: item.name, cells: [], clear: [] };
+    const problems = [];
+    const report = (message, cell) => {
+      let p = problems.find(q => q.message === message);
+      if (!p) problems.push(p = { message, cells: [] });
+      if (cell !== undefined) p.cells.push(cell);
+    };
+    for (const { x, y, ch } of shape) {
+      const cx = (anchor % b.width) + x - handle.x;
+      const cy = Math.floor(anchor / b.width) + y - handle.y;
       const c = cy * b.width + cx;
-      if (cx >= b.width || cy >= b.height || !b.inside.has(c)) { error = 'That does not fit inside the flat.'; continue; }
-      (ch === '#' ? piece.cells : piece.clear).push(c);
-      if (taken.has(c)) error = 'That space belongs to a finished room.';
-      else if (c === state.frontDoor.cell) error = 'Keep the square inside the front door free.';
-      else if (furniture.has(c)) error = 'Something already stands there.';
-      else if (ch === '#' && kept.has(c)) error = 'That square has to stay free for another piece.';
+      if (cx < 0 || cy < 0 || cx >= b.width || cy >= b.height || !b.inside.has(c)) {
+        report(`Part of the ${item.name} would be outside the flat.`);
+        continue;
+      }
+      const solid = ch === '#';
+      (solid ? piece.cells : piece.clear).push(c);
+      const room = state.rooms.find(r => r.cells.includes(c));
+      const under = state.pieces.find(p => p.cells.includes(c));
+      const needs = solid && state.pieces.find(p => p.clear.includes(c));
+      if (room) report(`That space belongs to the finished ${puzzle.rooms[room.room].name}.`, c);
+      else if (c === state.frontDoor.cell) report('Keep the square inside the front door free.', c);
+      else if (under) {
+        report(solid ? `The ${under.name} already stands there.`
+          : `The ${item.name} needs free space where the ${under.name} stands.`, c);
+      } else if (needs) report(`The ${needs.name} needs that square free.`, c);
     }
-    return { piece, error };
+    return { piece, problems };
+  }
+
+  // ---- reachability: only pieces with free squares need it ----
+  // Returns one entry per piece of `pieces` whose free squares cannot all be
+  // reached from `start` over the squares in `space` without furniture.
+  function cutOff(b, space, start, pieces) {
+    const reached = flood(b, start, minus(space, furnitureCells(pieces)));
+    return pieces.filter(p => p.clear.length && !p.clear.every(c => reached.has(c)))
+      .map(piece => ({ piece, cells: piece.clear.filter(c => !reached.has(c)) }));
+  }
+
+  // Final for built rooms (from their door), provisional for the current room
+  // (from the front door).
+  function unreachable(puzzle, state) {
+    const b = board(puzzle);
+    const found = [];
+    state.rooms.forEach(r => {
+      for (const u of cutOff(b, new Set(r.cells), r.door.cell, piecesOfRoom(state, r.room))) {
+        found.push({ ...u, message: `The ${u.piece.name} cannot be reached from its room's door: 0 points.` });
+      }
+    });
+    if (state.frontDoor && (state.status === 'furnishing' || state.status === 'closing')) {
+      const open = minus(b.inside, builtCells(state));
+      for (const u of cutOff(b, open, state.frontDoor.cell, piecesOfRoom(state, state.room))) {
+        found.push({ ...u, message: `The ${u.piece.name} cannot be reached from the front door yet: it would score 0.` });
+      }
+    }
+    return found;
+  }
+
+  // ---- walls ----
+  // Everything that makes the marked squares an illegal room.
+  function wallProblems(puzzle, state, cellList) {
+    const b = board(puzzle);
+    const cells = new Set(cellList);
+    const problems = [];
+    const report = (message, list = []) => { if (message) problems.push({ message, cells: list }); };
+    const list = [...cells];
+    const built = builtCells(state);
+    const front = state.frontDoor.cell;
+
+    if (list.length < MIN_ROOM) report(`A room needs at least ${MIN_ROOM} squares; you have marked ${list.length}.`);
+    const overlap = list.filter(c => built.has(c));
+    if (overlap.length) report('Rooms must not overlap.', overlap);
+    if (cells.has(front)) report('The square inside the front door belongs to the hallway.', [front]);
+    for (const p of piecesOfRoom(state, state.room)) {
+      const missing = [...p.cells, ...p.clear].filter(c => !cells.has(c));
+      if (missing.length) report(`Include the whole ${p.name} and its free space in the room.`, missing);
+    }
+    if (list.length) {
+      const apart = minus(cells, flood(b, list[0], cells));
+      if (apart.size) report('A room must be one connected area.', [...apart]);
+    }
+    const hall = minus(b.inside, built, cells);
+    if (!cells.has(front)) {
+      const main = flood(b, front, hall);
+      const lost = [...hall].filter(c => !main.has(c));
+      if (lost.length) report('These walls cut part of the hallway off from the front door. Mark those squares too, or leave a way through.', lost);
+      for (const r of state.rooms) {
+        const out = step(b, r.door.cell, r.door.side);
+        if (cells.has(out)) report(`These walls block the door of the ${puzzle.rooms[r.room].name}.`, [out]);
+      }
+    }
+    return problems;
+  }
+
+  // Every door the marked room may have, with the pieces that would not score.
+  function doorOptions(puzzle, state, cellList) {
+    if (wallProblems(puzzle, state, cellList).length) return [];
+    const b = board(puzzle);
+    const cells = new Set(cellList);
+    const hall = minus(b.inside, builtCells(state), cells);
+    const pieces = piecesOfRoom(state, state.room);
+    const furniture = furnitureCells(pieces);
+    const options = [];
+    for (const cell of cells) {
+      if (furniture.has(cell)) continue;
+      for (const side of Object.keys(SIDES)) {
+        if (!hall.has(step(b, cell, side))) continue;
+        options.push({ cell, side, unreachable: cutOff(b, cells, cell, pieces).map(u => u.piece.name) });
+      }
+    }
+    return options;
+  }
+
+  // ---- score ----
+  function score(puzzle, state) {
+    const lost = new Set(unreachable(puzzle, state).map(u => u.piece));
+    const count = list => list.reduce((s, p) => s + p.cells.length, 0);
+    const squares = count(state.pieces.filter(p => !lost.has(p)));
+    const notReachable = count(state.pieces.filter(p => lost.has(p)));
+    const leftOut = state.leftOut.length;
+    return { squares, notReachable, leftOut, total: Math.max(0, squares - leftOut * LEFT_OUT_PENALTY) };
+  }
+
+  // ---- actions: each returns { state } or { error, cells } ----
+  function placeFrontDoor(puzzle, state, cell, side) {
+    const b = board(puzzle);
+    if (state.status !== 'door') return { error: 'The front door is already placed.' };
+    const out = step(b, cell, side);
+    if (!b.inside.has(cell) || (out >= 0 && b.inside.has(out))) return { error: 'The front door goes into an outer wall.' };
+    return { state: { ...state, frontDoor: { cell, side }, status: 'furnishing' } };
+  }
+
+  // The current room is built or left out: go on, or finish.
+  function nextRoom(puzzle, state) {
+    if (state.room + 1 < puzzle.rooms.length) {
+      return { ...state, room: state.room + 1, card: 0, status: 'furnishing' };
+    }
+    const done = { ...state, status: 'finished' };
+    done.result = score(puzzle, done);
+    return done;
+  }
+
+  function withoutRoom(puzzle, state) {
+    return nextRoom(puzzle, {
+      ...state,
+      pieces: state.pieces.filter(p => p.room !== state.room),
+      leftOut: [...state.leftOut, state.room],
+    });
   }
 
   function advance(puzzle, state) {
-    return state.card + 1 >= puzzle.rooms[state.room].cards.length
-      ? { ...state, status: 'closing' }
-      : { ...state, card: state.card + 1 };
+    if (state.card + 1 < puzzle.rooms[state.room].cards.length) return { ...state, card: state.card + 1 };
+    return piecesOfRoom(state, state.room).length ? { ...state, status: 'closing' } : withoutRoom(puzzle, state);
   }
 
-  function place(puzzle, state, index, turns, mirrored, anchor) {
+  function place(puzzle, state, index, turns, anchor) {
     if (state.status !== 'furnishing') return { error: 'No furniture can be placed now.' };
-    const { piece, error } = pieceAt(puzzle, state, index, turns, mirrored, anchor);
-    if (error) return { error };
-    const pieces = [...state.pieces, piece];
-    const witness = findRoom(puzzle, state, piecesOfRoom({ pieces }, state.room));
-    if (!witness) return { error: 'No legal room could be drawn around that. Try another spot.' };
-    return { state: advance(puzzle, { ...state, pieces, witness }) };
+    const { piece, problems } = pieceAt(puzzle, state, index, turns, anchor);
+    if (problems.length) {
+      return { error: problems.map(p => p.message).join(' '), cells: problems.flatMap(p => p.cells) };
+    }
+    return { state: advance(puzzle, { ...state, pieces: [...state.pieces, piece] }) };
   }
 
   function skip(puzzle, state) {
@@ -317,47 +248,41 @@
     return { state: advance(puzzle, state) };
   }
 
-  function metWishes(puzzle, state) {
-    const b = board(puzzle);
-    const distance = (p, q) => Math.min(...p.cells.flatMap(c => q.cells.map(d =>
-      Math.abs(c % b.width - d % b.width) + Math.abs(Math.floor(c / b.width) - Math.floor(d / b.width)))));
-    return puzzle.wishes.filter(w => {
-      const mine = state.pieces.filter(p => p.kind === w.kind);
-      if (w.type === 'at_least') return mine.length >= w.amount;
-      if (w.type === 'in_room') return mine.some(p => puzzle.rooms[p.room].name === w.room);
-      return mine.some(p => state.pieces.some(q => q.kind === w.other && distance(p, q) <= w.amount));
-    });
-  }
+  const canUndo = state => state.status === 'closing' || (state.status === 'furnishing' && state.card > 0);
 
-  function score(puzzle, state) {
-    const squares = state.pieces.reduce((s, p) => s + p.cells.length, 0);
-    const met = metWishes(puzzle, state);
-    const bonus = met.reduce((s, w) => s + w.bonus, 0);
-    const empty = state.rooms.filter((_, i) => piecesOfRoom(state, i).length === 0).length;
-    return { squares, bonus, wishesMet: met.length, empty, total: Math.max(0, squares + bonus - empty * EMPTY_PENALTY) };
+  // One card back within the current room, whether it was placed or skipped.
+  function undo(puzzle, state) {
+    if (!canUndo(state)) return { error: 'There is nothing to undo in this room.' };
+    const card = state.status === 'closing' ? state.card : state.card - 1;
+    return {
+      state: {
+        ...state, card, status: 'furnishing',
+        pieces: state.pieces.filter(p => !(p.room === state.room && p.card === card)),
+      },
+    };
   }
 
   function closeRoom(puzzle, state, cells, door) {
     if (state.status !== 'closing') return { error: 'Finish the cards of this room first.' };
-    const error = roomProblem(puzzle, state, cells, door);
-    if (error) return { error };
-    const next = { ...state, rooms: [...state.rooms, { cells: [...cells], door }] };
-    if (next.rooms.length === puzzle.rooms.length) {
-      next.status = 'finished';
-      next.witness = null;
-      next.result = score(puzzle, next);
-    } else {
-      next.room = state.room + 1;
-      next.card = 0;
-      next.status = 'furnishing';
-      next.witness = findRoom(puzzle, next, []);
+    const problems = wallProblems(puzzle, state, cells);
+    if (problems.length) {
+      return { error: problems.map(p => p.message).join(' '), cells: problems.flatMap(p => p.cells) };
     }
-    return { state: next };
+    if (!doorOptions(puzzle, state, cells).some(d => d.cell === door.cell && d.side === door.side)) {
+      return { error: 'The door must lead into the hallway from a square without furniture.' };
+    }
+    const rooms = [...state.rooms, { room: state.room, cells: [...cells], door }];
+    return { state: nextRoom(puzzle, { ...state, rooms }) };
+  }
+
+  function leaveRoomOut(puzzle, state) {
+    if (state.status !== 'furnishing' && state.status !== 'closing') return { error: 'There is no room to leave out.' };
+    return { state: withoutRoom(puzzle, state) };
   }
 
   const api = {
-    SIDES, board, step, orient, newGame, variant, pieceAt, placeFrontDoor, place,
-    skip, closeRoom, roomProblem, findRoom, score, metWishes,
+    SIDES, board, step, orient, newGame, variant, pieceAt, unreachable, wallProblems, doorOptions,
+    score, placeFrontDoor, place, skip, canUndo, undo, closeRoom, leaveRoomOut,
   };
   if (typeof module !== 'undefined') module.exports = api;
   else root.Engine = api;

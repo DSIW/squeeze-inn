@@ -6,32 +6,39 @@
 <title>Squeeze Inn — prototype</title>
 <meta name="claude:search" content="Squeeze Inn is a room-furnishing puzzle game prototype. Place a front door, fit furniture cards into rooms on a grid, draw the walls and score client wishes. It is a flip-and-write style floor plan puzzle.">
 <style>
-  :root { --bg:#f6f1e7; --ink:#2b2a28; --card:#fff; --line:#d8cfbd; --accent:#c4562f; --ok:#3d8b57; --bad:#b83a3a; }
+  :root { --bg:#1d4a8f; --ink:#0f2a52; --card:#fff; --line:#bfd3ee; --blue:#2f6db5; --accent:#f2a33a; --ok:#2e8f63; --bad:#c23b3b; }
   * { box-sizing: border-box; }
   body { margin:0; padding:16px; background:var(--bg); color:var(--ink); font:16px/1.45 system-ui, sans-serif; }
-  h1 { margin:0 0 8px; font-size:1.4rem; }
+  h1 { margin:0 0 8px; font-size:1.4rem; color:#fff; }
   main { display:flex; flex-wrap:wrap; gap:16px; align-items:flex-start; }
-  #board { flex:1 1 320px; max-width:640px; touch-action:none; user-select:none; -webkit-tap-highlight-color:transparent; }
+  #board { flex:1 1 320px; max-width:640px; background:#e8f1fc; border-radius:8px; touch-action:none; user-select:none; -webkit-tap-highlight-color:transparent; }
   aside { flex:1 1 260px; max-width:380px; }
   section { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px; margin-bottom:12px; }
   button { font:inherit; padding:6px 12px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:inherit; cursor:pointer; }
-  button[aria-pressed="true"] { border-color:var(--accent); box-shadow:0 0 0 2px var(--accent) inset; }
+  button:hover { background:#e8f1fc; }
+  button[aria-pressed="true"] { border-color:var(--blue); background:#dcebfb; box-shadow:0 0 0 2px var(--blue) inset; }
   .row { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; align-items:center; }
   #message { min-height:1.5em; color:var(--bad); font-weight:600; }
-  ul { margin:4px 0; padding-left:20px; }
   textarea { width:100%; font:inherit; }
-  .cell { fill:#fffdf8; stroke:var(--line); }
-  .room { fill:#f3dfc0; }
-  .selected { fill:#bcd8ee; }
-  .piece { fill:#7a5c45; }
-  .clear { fill:none; stroke:#7a5c45; stroke-dasharray:4 4; stroke-width:2; }
+  .cell { fill:#f7faff; stroke:var(--line); }
+  .room { fill:#cfe0f7; }
+  .selected { fill:#9fc3ee; }
+  .piece { fill:var(--blue); }
+  .piece.dead { fill:#9aa3ae; }
+  .clear { fill:none; stroke:var(--blue); stroke-dasharray:4 4; stroke-width:2; }
+  .clear.dead { stroke:#9aa3ae; }
+  .reserved { fill:none; stroke:var(--accent); stroke-width:2; stroke-dasharray:3 5; }
   .ghost-ok { fill:var(--ok); opacity:.55; }
+  .ghost-warn { fill:#d99a1c; opacity:.65; }
   .ghost-bad { fill:var(--bad); opacity:.55; }
+  .problem { fill:var(--bad); fill-opacity:.18; stroke:var(--bad); stroke-width:3; }
   .wall { stroke:var(--ink); stroke-width:5; stroke-linecap:round; }
   .door { stroke:var(--accent); stroke-width:8; }
-  .edge { stroke:var(--accent); stroke-width:10; opacity:.3; cursor:pointer; }
-  .edge:hover, .edge.hint { opacity:1; }
-  text { font:11px system-ui, sans-serif; fill:#fff; pointer-events:none; }
+  .edge { stroke:var(--accent); stroke-width:10; opacity:.8; cursor:pointer; }
+  .edge.warn { stroke-dasharray:6 6; }
+  .edge:hover { opacity:1; }
+  text { font:600 13px system-ui, sans-serif; fill:#fff; stroke:var(--ink); stroke-width:3; paint-order:stroke; pointer-events:none; }
+  text.room-name { fill:var(--ink); stroke:#f7faff; }
   [data-cell] { cursor:pointer; }
   @media (pointer: coarse) {
     button { min-height:44px; }
@@ -51,7 +58,6 @@
       <div class="row" id="actions"></div>
       <div id="message" role="status"></div>
     </section>
-    <section><strong>Client wishes</strong><ul id="wishes"></ul></section>
     <section>
       <div id="record"></div>
       <div class="row"><button id="restart">New attempt</button></div>

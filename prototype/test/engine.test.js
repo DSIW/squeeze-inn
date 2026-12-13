@@ -6,78 +6,140 @@ const puzzle = require('../puzzle.js');
 const b = E.board(puzzle);
 const at = (x, y) => y * b.width + x;
 const start = () => E.placeFrontDoor(puzzle, E.newGame(), at(0, 0), 'w').state;
+const ok = result => { assert.strictEqual(result.error, undefined); return result.state; };
+const skips = (state, n) => { for (let i = 0; i < n; i++) state = ok(E.skip(puzzle, state)); return state; };
+
+// A small flat for exact cases: one room, a 2x1 sofa with free squares, a plant.
+const f = (name, ...shape) => ({ name, shape });
+const tiny = {
+  outline: ['######', '######', '######', '######'],
+  rooms: [{ name: 'Room', cards: [
+    [f('sofa', '##', 'oo'), f('chair', '#', 'o')],
+    [f('plant', '#'), f('big plant', '##')],
+    [f('shelf', '#'), f('long shelf', '###')],
+  ] }],
+};
+const tinyStart = () => E.placeFrontDoor(tiny, E.newGame(), 0, 'w').state;
+const t = (x, y) => y * 6 + x;
 
 test('front door must be in an outer wall', () => {
   assert.ok(E.placeFrontDoor(puzzle, E.newGame(), at(4, 3), 'n').error);
   assert.ok(start());
 });
 
-test('turning and mirroring keep the number of squares', () => {
+test('turning keeps the number of squares', () => {
+  for (let turns = 0; turns < 4; turns++) assert.strictEqual(E.orient(['###', '#o.'], turns).length, 5);
+});
+
+test('the tapped square is part of the piece, also after turning', () => {
   for (let turns = 0; turns < 4; turns++) {
-    for (const mirrored of [false, true]) assert.strictEqual(E.orient(['###', '#o.'], turns, mirrored).length, 5);
+    const { piece } = E.pieceAt(puzzle, start(), 1, turns, at(5, 4));
+    assert.ok(piece.cells.includes(at(5, 4)), `turns ${turns}`);
   }
 });
 
-test('the front door square stays free', () => {
-  assert.match(E.place(puzzle, start(), 0, 0, false, at(0, 0)).error, /front door/);
+test('refusals name the cause and the squares', () => {
+  assert.match(E.place(puzzle, start(), 0, 0, at(0, 0)).error, /front door/);
+  assert.match(E.place(puzzle, start(), 0, 0, at(10, 0)).error, /long sofa would be outside/);
+  const s = ok(E.place(tiny, tinyStart(), 0, 0, t(2, 1)));
+  const onSofa = E.place(tiny, s, 0, 0, t(2, 1));
+  assert.match(onSofa.error, /sofa already stands there/);
+  assert.deepStrictEqual(onSofa.cells, [t(2, 1)]);
+  assert.match(E.place(tiny, s, 0, 0, t(2, 2)).error, /sofa needs that square free/);
 });
 
-test('a piece outside the flat is refused', () => {
-  assert.ok(E.place(puzzle, start(), 0, 0, false, at(10, 0)).error);
+test('an unreachable piece with free squares is accepted and scores nothing', () => {
+  // Sofa in the lower right corner, free squares above it, then walled in.
+  let s = ok(E.place(tiny, tinyStart(), 0, 2, t(4, 3)));
+  assert.strictEqual(E.unreachable(tiny, s).length, 0);
+  s = ok(E.place(tiny, s, 1, 0, t(2, 2)));   // big plant on (2,2) (3,2)
+  s = ok(E.place(tiny, s, 1, 0, t(3, 1)));   // long shelf on (3,1) (4,1) (5,1)
+  assert.strictEqual(s.status, 'closing');
+  const [lost] = E.unreachable(tiny, s);
+  assert.strictEqual(lost.piece.name, 'sofa');
+  assert.match(lost.message, /cannot be reached/);
+  assert.strictEqual(E.score(tiny, s).squares, 5);
+  assert.strictEqual(E.score(tiny, s).notReachable, 2);
 });
 
-test('a placed piece leaves a room that can really be closed', () => {
-  let s = E.place(puzzle, start(), 0, 0, false, at(7, 7)).state;
-  assert.ok(s);
-  assert.strictEqual(E.roomProblem(puzzle, s, s.witness.cells, s.witness.door), null);
+test('pieces without free squares score even when boxed in', () => {
+  let s = skips(tinyStart(), 1);
+  s = ok(E.place(tiny, s, 0, 0, t(5, 3)));   // plant in the corner
+  s = ok(E.place(tiny, s, 0, 0, t(4, 3)));   // shelf beside it
+  assert.strictEqual(E.unreachable(tiny, s).length, 0);
+  assert.strictEqual(E.score(tiny, s).squares, 2);
 });
 
-test('walls that cut the hallway are refused', () => {
+test('undo steps back one card, placed or skipped, within the room', () => {
   let s = start();
-  for (let i = 0; i < 4; i++) s = E.skip(puzzle, s).state;
-  const wall = [];
-  for (let y = 0; y < b.height; y++) if (b.inside.has(at(5, y))) wall.push(at(5, y));
-  assert.match(E.roomProblem(puzzle, s, wall, { cell: at(5, 0), side: 'w' }), /hallway/);
+  assert.ok(E.undo(puzzle, s).error);
+  s = ok(E.place(puzzle, s, 0, 0, at(7, 7)));
+  s = skips(s, 3);
+  assert.strictEqual(s.status, 'closing');
+  s = ok(E.undo(puzzle, s));
+  assert.deepStrictEqual([s.status, s.card, s.pieces.length], ['furnishing', 3, 1]);
+  for (let i = 0; i < 3; i++) s = ok(E.undo(puzzle, s));
+  assert.deepStrictEqual([s.card, s.pieces.length], [0, 0]);
+  assert.ok(E.undo(puzzle, s).error);
 });
 
-test('an all-skipped game costs the empty room penalty and never goes below zero', () => {
-  let s = start();
-  while (s.status !== 'finished') {
-    s = s.status === 'furnishing'
-      ? E.skip(puzzle, s).state
-      : E.closeRoom(puzzle, s, s.witness.cells, s.witness.door).state;
-  }
-  assert.strictEqual(s.result.empty, 3);
-  assert.strictEqual(s.result.total, 0);
+test('a room with nothing in it is left out', () => {
+  const s = skips(start(), 4);
+  assert.deepStrictEqual([s.room, s.leftOut, s.status], [1, [0], 'furnishing']);
 });
 
-// The promise of the spec: whatever is accepted, the game can be finished.
-// Seed 99 once reached a dead end after the first room.
-for (const [first, games] of [[7, 12], [99, 20]]) {
-  test(`random games never reach a dead end (seed ${first})`, () => {
-    let seed = first;
-    const rnd = n => { seed = (seed * 48271) % 2147483647; return seed % n; };
-    const cells = [...b.inside];
-    let placed = 0;
-    for (let game = 0; game < games; game++) {
-      let s = null;
-      while (!s) s = E.placeFrontDoor(puzzle, E.newGame(), cells[rnd(cells.length)], 'nesw'[rnd(4)]).state;
-      while (s.status !== 'finished') {
-        if (s.status === 'closing') {
-          assert.ok(s.witness, `no witness in game ${game}, room ${s.room}`);
-          const result = E.closeRoom(puzzle, s, s.witness.cells, s.witness.door);
-          assert.strictEqual(result.error, undefined, `game ${game}, room ${s.room}`);
-          s = result.state;
-          continue;
-        }
-        let next = null;
-        for (let i = 0; i < 30 && !next; i++) {
-          next = E.place(puzzle, s, rnd(2), rnd(4), rnd(2) === 1, cells[rnd(cells.length)]).state;
-        }
-        if (next) placed++;
-        s = next || E.skip(puzzle, s).state;
+test('leaving a room out removes its pieces', () => {
+  let s = ok(E.place(puzzle, start(), 0, 0, at(7, 7)));
+  s = ok(E.leaveRoomOut(puzzle, s));
+  assert.deepStrictEqual([s.room, s.pieces.length, s.leftOut], [1, 0, [0]]);
+});
+
+test('a game with nothing placed scores zero, never less', () => {
+  const s = skips(start(), 12);
+  assert.strictEqual(s.status, 'finished');
+  assert.deepStrictEqual([s.result.leftOut, s.result.total], [3, 0]);
+});
+
+test('walls that cut the hallway are explained with the lost squares', () => {
+  const s = ok(E.place(tiny, skips(tinyStart(), 2), 0, 0, t(3, 0)));
+  const wall = [t(3, 0), t(3, 1), t(3, 2), t(3, 3)];
+  const [problem] = E.wallProblems(tiny, s, wall);
+  assert.match(problem.message, /cut part of the hallway off/);
+  assert.strictEqual(problem.cells.length, 8);
+  assert.deepStrictEqual(E.doorOptions(tiny, s, wall), []);
+});
+
+test('only allowed doors are offered and the room can be closed with one', () => {
+  const s = ok(E.place(tiny, skips(tinyStart(), 2), 0, 0, t(5, 3)));
+  const cells = [t(4, 2), t(5, 2), t(4, 3), t(5, 3)];
+  const doors = E.doorOptions(tiny, s, cells);
+  assert.ok(doors.length > 0);
+  assert.ok(doors.every(d => d.cell !== t(5, 3)), 'no door where furniture stands');
+  assert.strictEqual(ok(E.closeRoom(tiny, s, cells, doors[0])).status, 'finished');
+});
+
+// Without a look-ahead, a room may become impossible; leaving it out must
+// always get the player to the end.
+test('random games can always be finished', () => {
+  let seed = 99;
+  const rnd = n => { seed = (seed * 48271) % 2147483647; return seed % n; };
+  const cells = [...b.inside];
+  for (let game = 0; game < 50; game++) {
+    let s = null;
+    while (!s) s = E.placeFrontDoor(puzzle, E.newGame(), cells[rnd(cells.length)], 'nesw'[rnd(4)]).state;
+    let actions = 0;
+    while (s.status !== 'finished') {
+      assert.ok(++actions < 30, `game ${game} does not end`);
+      if (s.status === 'closing') {
+        const marked = s.pieces.filter(p => p.room === s.room).flatMap(p => [...p.cells, ...p.clear]);
+        const [door] = E.doorOptions(puzzle, s, [...new Set(marked)]);
+        s = ok(door ? E.closeRoom(puzzle, s, [...new Set(marked)], door) : E.leaveRoomOut(puzzle, s));
+        continue;
       }
+      let next = null;
+      for (let i = 0; i < 20 && !next; i++) next = E.place(puzzle, s, rnd(2), rnd(4), cells[rnd(cells.length)]).state;
+      s = next || ok(E.skip(puzzle, s));
     }
-    assert.ok(placed > games * 5, `only ${placed} pieces placed`);
-  });
-}
+    assert.ok(s.result.total >= 0);
+  }
+});
