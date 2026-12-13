@@ -5,7 +5,7 @@ Requirements: [`prd.md`](prd.md). Factory:
 
 ## Done
 
-- First rules specification (daily puzzle)
+- Rules specification for version 1 (fixed challenges)
 - Browser prototype with one hand-made puzzle, playable on a phone
 - Automatic checks for the specification, rules and screens
 
@@ -13,13 +13,12 @@ Requirements: [`prd.md`](prd.md). Factory:
 
 | Step | Goal | Done when |
 |---|---|---|
-| 1. Agree the PRD | Scope and open decisions settled | This draft is merged |
-| 2. Update the spec | Fixed challenges, undo, no wishes | Spec matches the PRD and passes its check |
-| 3. Understandable moves | Allow and mark, reasons, highlights, undo (M1 to M4) | A tester can say why a move was refused or scores nothing |
-| 4. Rule review | Answer the rule questions by playtesting | Decisions recorded in the spec |
-| 5. Challenges | Levels, introductions, challenge list (M5, M6) | Ten challenges, each checked as solvable |
-| 6. Phone polish | Readable and comfortable by touch (M7) | Screenshots and a real-phone test pass |
-| 7. Release | Final name, art, sound | Public link that strangers can play |
+| 1. Agree the PRD and spec | Scope and rules settled | This draft is merged |
+| 2. Understandable moves | Allow and mark, reasons, highlights, undo (M1 to M4) | A tester can say why a move was refused or scores nothing |
+| 3. Rule review | Answer the rule questions by playtesting | Decisions recorded in the spec |
+| 4. Challenges | Levels, introductions, challenge list (M5, M6) | Ten challenges, each checked as solvable |
+| 5. Phone polish | Readable and comfortable by touch (M7) | Screenshots and a real-phone test pass |
+| 6. Release | Final name, art, sound | Public link that strangers can play |
 
 ## Before a public release
 

@@ -1,6 +1,7 @@
 # Squeeze Inn
 
-An original solo daily room-furnishing puzzle. Working title.
+An original room-furnishing puzzle with fixed challenges. Working title.
+Requirements: `docs/prd.md`. The prototype still lags behind the spec.
 
 ## Layout
 

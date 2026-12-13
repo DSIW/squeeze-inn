@@ -129,6 +129,8 @@ Found by reading the code and screenshots. Playtest findings still need adding.
 |---|---|
 | Keep "Suggest walls"? | Drop it for now; it depends on the dead-end search |
 | Language of the first release | English first, German later |
+| Levels 1 and 2 have no walls: where is the door? | The challenge gives a ready-made room with a door |
+| Can undo move the front door? | No, not for now; "New attempt" does |
 
 ## Success check
 
@@ -150,7 +152,7 @@ was refused, and wants to try the next level.
 - Live rounds for 2 to 6 players; same-room companion app
 - Scenario campaign; friend groups or leaderboards
 
-## Not yet reflected elsewhere
+## Specification and prototype
 
-[`../squeeze-inn.allium`](../squeeze-inn.allium) still describes the daily
-puzzle with wishes and without undo. It is updated once this draft is agreed.
+[`../squeeze-inn.allium`](../squeeze-inn.allium) matches this document. The
+prototype does not yet; see [`../prototype/README.md`](../prototype/README.md).
