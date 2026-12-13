@@ -1,0 +1,41 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install Allium
+        env:
+          VERSION: v3.6.1
+          SHA256: e00c99ae234b10207719257a70e7c2dcad73060864468cd293fb7ad40524e970
+        run: |
+          file=allium-x86_64-unknown-linux-gnu.tar.gz
+          curl -fsSLO "https://github.com/juxt/allium-tools/releases/download/$VERSION/$file"
+          echo "$SHA256  $file" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/bin"
+          tar xzf "$file" -C "$RUNNER_TEMP/bin"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          rm "$file"
+      - run: npm ci
+      - run: npm run check:spec
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+      - name: Keep screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots
+          path: test-results/
+          retention-days: 14

@@ -1,0 +1,12 @@
+{
+  "name": "squeeze-inn",
+  "scripts": {
+    "test": "node --test prototype/test/*.test.js",
+    "test:browser": "playwright test",
+    "check:spec": "node scripts/check-spec.js"
+  },
+  "private": true,
+  "devDependencies": {
+    "@playwright/test": "1.66.0"
+  }
+}
