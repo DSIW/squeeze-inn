@@ -52,6 +52,7 @@ function apply(c, state, a) {
   if (a.type === 'door') return E.placeFrontDoor(c, state, a.cell, a.side);
   if (a.type === 'place') return E.place(c, state, a.variant, a.turns, a.anchor);
   if (a.type === 'skip') return E.skip(c, state);
+  if (a.type === 'finish') return E.finish(c, state);
   if (a.type === 'close') return E.closeRoom(c, state, a.cells, a.door);
   return E.leaveRoomOut(c, state);
 }
@@ -90,7 +91,8 @@ function solve(c, { width = 80, seed = 1 } = {}) {
     for (const node of beam) {
       const s = node.state;
       let actions;
-      if (s.status === 'closing') actions = [...closings(c, s, rnd), { type: 'leave' }];
+      if (s.status === 'review') actions = [{ type: 'finish' }];
+      else if (s.status === 'closing') actions = [...closings(c, s, rnd), { type: 'leave' }];
       else {
         actions = [{ type: 'skip' }];
         for (let variant = 0; variant < 2; variant++) {

@@ -227,10 +227,13 @@
         const item = E.variant(P, g, i);
         return `<button data-variant="${i}" aria-pressed="${i === variant}">${thumbnail(item, turns[i])}<br>${item.name}</button>`;
       }).join('');
-      if (!P.walls && g.card + 1 === room.cards.length) help += ' This is the last card: it finishes the challenge.';
       const shown = spot && preview();
       actions = button('place', 'Place', shown && !shown.problems.length ? '' : 'disabled')
         + button('turn', 'Turn (R)') + button('skip', 'Skip card');
+    } else if (g.status === 'review') {
+      heading = `${room.name}: all cards used`;
+      help = `Finish now for ${E.finish(P, g).state.result.total} points, or undo to try the last cards again.`;
+      actions = button('finish', 'Finish', 'class="primary"');
     } else if (g.status === 'closing') {
       heading = `${room.name}: draw the walls`;
       help = 'Tap or drag to mark the room’s squares, then choose an orange edge for the door. A finished room cannot be changed.';
@@ -349,6 +352,7 @@
     place: () => { if (spot) apply(E.place(P, saved.game, variant, turns[variant], preview().anchor)); },
     turn,
     skip: () => apply(E.skip(P, saved.game)),
+    finish: () => apply(E.finish(P, saved.game)),
     undo: () => apply(E.undo(P, saved.game)),
     leave: () => {
       if (confirmed('leave', 'Leaving this room out removes its pieces and costs 3 points. It cannot be undone.')) {

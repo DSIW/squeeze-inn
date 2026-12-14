@@ -178,11 +178,17 @@ for (const c of list) {
   });
 }
 
-test('a ready-made room finishes with its last card and cannot be left out', () => {
+test('a ready-made room can be undone after its last card, until it is finished', () => {
   const c = list[0];
   let s = E.newGame(c);
   assert.strictEqual(s.status, 'furnishing');
   assert.ok(E.leaveRoomOut(c, s).error);
   for (let i = 0; i < 4; i++) s = ok(E.skip(c, s));
+  assert.strictEqual(s.status, 'review');
+  assert.ok(E.leaveRoomOut(c, s).error);
+  const back = ok(E.undo(c, s));
+  assert.deepStrictEqual([back.status, back.card], ['furnishing', 3]);
+  s = ok(E.finish(c, s));
   assert.deepStrictEqual([s.status, s.result.total], ['finished', 0]);
+  assert.ok(E.undo(c, s).error);
 });

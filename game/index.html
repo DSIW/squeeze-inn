@@ -25,7 +25,7 @@
   button:hover { background:#e8f1fc; }
   button[aria-pressed="true"] { border-color:var(--blue); background:#dcebfb; box-shadow:0 0 0 2px var(--blue) inset; }
   button:disabled { opacity:.45; cursor:default; }
-  [data-act="place"]:enabled { background:var(--blue); border-color:var(--blue); color:#fff; }
+  button.primary, [data-act="place"]:enabled { background:var(--blue); border-color:var(--blue); color:#fff; }
   #cards button { touch-action:none; user-select:none; cursor:grab; }
   .row { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; align-items:center; }
   #message { min-height:1.5em; color:var(--bad); font-weight:600; }

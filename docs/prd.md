@@ -105,7 +105,6 @@ To check by playtesting:
   of the best game found, mastering 90%.
 - The two level 5 flats are not tight: the best game found places the larger
   piece on every card.
-- The last card of a level 1 or 2 challenge finishes it and cannot be undone.
 
 ### Rules to review
 

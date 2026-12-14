@@ -236,10 +236,17 @@
 
   function advance(puzzle, state) {
     if (state.card + 1 < puzzle.rooms[state.room].cards.length) return { ...state, card: state.card + 1 };
+    // A ready-made room waits for a last look, so the last card can be undone.
+    if (!puzzle.walls) return { ...state, status: 'review' };
     if (!piecesOfRoom(state, state.room).length) return withoutRoom(puzzle, state);
-    if (puzzle.walls) return { ...state, status: 'closing' };
+    return { ...state, status: 'closing' };
+  }
+
+  function finish(puzzle, state) {
+    if (state.status !== 'review') return { error: 'Finish the cards of this room first.' };
+    if (!piecesOfRoom(state, state.room).length) return { state: withoutRoom(puzzle, state) };
     const whole = { room: state.room, cells: [...board(puzzle).inside], door: state.frontDoor };
-    return nextRoom(puzzle, { ...state, rooms: [...state.rooms, whole] });
+    return { state: nextRoom(puzzle, { ...state, rooms: [...state.rooms, whole] }) };
   }
 
   function place(puzzle, state, index, turns, anchor) {
@@ -256,12 +263,13 @@
     return { state: advance(puzzle, state) };
   }
 
-  const canUndo = state => state.status === 'closing' || (state.status === 'furnishing' && state.card > 0);
+  const cardsDone = state => state.status === 'closing' || state.status === 'review';
+  const canUndo = state => cardsDone(state) || (state.status === 'furnishing' && state.card > 0);
 
   // One card back within the current room, whether it was placed or skipped.
   function undo(puzzle, state) {
     if (!canUndo(state)) return { error: 'There is nothing to undo in this room.' };
-    const card = state.status === 'closing' ? state.card : state.card - 1;
+    const card = cardsDone(state) ? state.card : state.card - 1;
     return {
       state: {
         ...state, card, status: 'furnishing',
@@ -290,7 +298,7 @@
 
   const api = {
     SIDES, board, step, orient, newGame, variant, pieceAt, unreachable, wallProblems, doorOptions,
-    score, placeFrontDoor, place, skip, canUndo, undo, closeRoom, leaveRoomOut,
+    score, placeFrontDoor, place, skip, canUndo, undo, finish, closeRoom, leaveRoomOut,
   };
   if (typeof module !== 'undefined') module.exports = api;
   else root.Engine = api;

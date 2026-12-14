@@ -68,6 +68,7 @@ async function replay(page, c, touch) {
   for (const a of solutions[c.id].actions) {
     if (a.type === 'door') await press(page, `[data-door="${a.cell}:${a.side}"]`, touch);
     if (a.type === 'skip') await click(page, 'Skip card');
+    if (a.type === 'finish') await click(page, 'Finish');
     if (a.type === 'place') {
       await choose(page, a.variant);
       for (let i = 0; i < a.turns; i++) await click(page, 'Turn (R)');
@@ -82,6 +83,7 @@ async function replay(page, c, touch) {
     }
     state = a.type === 'door' ? E.placeFrontDoor(c, state, a.cell, a.side).state
       : a.type === 'skip' ? E.skip(c, state).state
+      : a.type === 'finish' ? E.finish(c, state).state
       : a.type === 'place' ? E.place(c, state, a.variant, a.turns, a.anchor).state
       : E.closeRoom(c, state, a.cells, a.door).state;
   }
@@ -266,6 +268,21 @@ test('an unfinished game is still there after a reload', async ({ page, hasTouch
   await page.reload();
   await expect(page.locator('#title')).toContainText('Studio');
   expect((await record(page, 'studio')).game.pieces).toHaveLength(1);
+});
+
+test('the last card of a ready-made room can still be undone', async ({ page, hasTouch }, info) => {
+  await page.goto(PAGE);
+  await openChallenge(page, 'studio');
+  for (let i = 0; i < 4; i++) await click(page, 'Skip card');
+  await place(page, 9, hasTouch);
+  await expect(page.locator('#heading')).toContainText('all cards used');
+  await shooter(page, info)('last-look');
+  await click(page, 'Undo');
+  await expect(page.locator('#heading')).toContainText('card 5 of 5');
+  expect((await record(page, 'studio')).game.pieces).toHaveLength(0);
+  await click(page, 'Skip card');
+  await click(page, 'Finish');
+  await expect(page.locator('#heading')).toContainText('points');
 });
 
 test('a game report carries the challenge and the moves', async ({ page, hasTouch }) => {
