@@ -20,19 +20,24 @@
   // A preview stands where it was dropped (spot: the centre of the piece, in
   // squares, so turning does not make it wander) until Place fixes it. A mouse
   // also previews under the pointer (hover) while nothing has been dropped.
-  let variant = 0, turns = 0, spot = null, hover = null, turnedAt = null;
-  let drag = null, dragged = false, painting = null, armed = null;
+  let variant = 0, turns = [0, 0], spot = null, hover = null, turnedAt = null;
+  let drag = null, dragged = false, pointer = 'mouse', painting = null, armed = null;
   let selection = new Set();
   let error = null;                       // { error, cells } from a refused action
 
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { /* play on without saving */ } };
   const clearFeedback = () => { error = null; armed = null; };
-  const dropPreview = () => { spot = null; hover = null; turnedAt = null; drag = null; };
+  const endDrag = () => {
+    if (drag) clearTimeout(drag.hold);
+    drag = null;
+    $('board').classList.remove('holding');
+  };
+  const dropPreview = () => { spot = null; hover = null; turnedAt = null; endDrag(); };
 
   // ---- the preview ----
   // The current piece as turned, with the size and the square the engine aims by.
   function shape() {
-    const cells = E.orient(E.variant(P, saved.game, variant).shape, turns);
+    const cells = E.orient(E.variant(P, saved.game, variant).shape, turns[variant]);
     return {
       w: Math.max(...cells.map(c => c.x)) + 1, h: Math.max(...cells.map(c => c.y)) + 1,
       handle: cells.find(c => c.ch === '#'),
@@ -57,7 +62,7 @@
     const at = spot || (hover === null ? null : spotFor(hover));
     if (!at) return null;
     const anchor = anchorAt(at);
-    return { anchor, ...E.pieceAt(P, saved.game, variant, turns, anchor) };
+    return { anchor, ...E.pieceAt(P, saved.game, variant, turns[variant], anchor) };
   }
 
   function resetSelection() {
@@ -69,7 +74,7 @@
   function apply(result) {
     if (result.error) { error = result; armed = null; return render(); }
     saved.game = result.state;
-    variant = 0; turns = 0;
+    variant = 0; turns = [0, 0];
     dropPreview();
     clearFeedback();
     resetSelection();
@@ -198,8 +203,8 @@
     svg.innerHTML = out;
   }
 
-  function thumbnail(item) {
-    const cells = E.orient(item.shape, turns);
+  function thumbnail(item, turned) {
+    const cells = E.orient(item.shape, turned);
     const w = Math.max(...cells.map(c => c.x)) + 1, h = Math.max(...cells.map(c => c.y)) + 1;
     return `<svg width="${w * 18}" height="${h * 18}" aria-hidden="true">` + cells.map(c =>
       `<rect class="${c.ch === '#' ? 'piece' : 'clear'}" x="${c.x * 18 + 2}" y="${c.y * 18 + 2}" width="14" height="14"/>`).join('') + '</svg>';
@@ -217,10 +222,10 @@
       help = 'Choose a place in an outer wall.';
     } else if (g.status === 'furnishing') {
       heading = `${room.name}: card ${g.card + 1} of ${room.cards.length}`;
-      help = 'Drag a piece onto the floor plan, or tap a square. Tap the preview to turn it, then press Place. Dashed squares must stay free and be reachable.';
+      help = 'Drag a piece onto the floor plan, or tap a square. Tap the preview to turn it. Hold it, or press Place, to place it. Dashed squares must stay free and be reachable.';
       cards = [0, 1].map(i => {
         const item = E.variant(P, g, i);
-        return `<button data-variant="${i}" aria-pressed="${i === variant}">${thumbnail(item)}<br>${item.name}</button>`;
+        return `<button data-variant="${i}" aria-pressed="${i === variant}">${thumbnail(item, turns[i])}<br>${item.name}</button>`;
       }).join('');
       if (!P.walls && g.card + 1 === room.cards.length) help += ' This is the last card: it finishes the challenge.';
       const shown = spot && preview();
@@ -303,7 +308,7 @@
   function forget() {
     $('report-text').hidden = true;
     $('report').textContent = 'Copy game report';
-    variant = 0; turns = 0; painting = null;
+    variant = 0; turns = [0, 0]; painting = null;
     dropPreview();
     clearFeedback();
   }
@@ -334,14 +339,14 @@
   }
 
   function turn() {
-    turns = (turns + 1) % 4;
+    turns[variant] = (turns[variant] + 1) % 4;
     clearFeedback();
     render();
   }
 
   const act = {
     next: () => open(list[list.indexOf(P) + 1].id),
-    place: () => { if (spot) apply(E.place(P, saved.game, variant, turns, preview().anchor)); },
+    place: () => { if (spot) apply(E.place(P, saved.game, variant, turns[variant], preview().anchor)); },
     turn,
     skip: () => apply(E.skip(P, saved.game)),
     undo: () => apply(E.undo(P, saved.game)),
@@ -395,7 +400,17 @@
     render();
   }
 
+  // Whether a square belongs to the dropped preview, counting the square that
+  // was last tapped to turn it.
+  function onPreview(cell) {
+    const shown = spot && preview();
+    return !!shown && (cell === turnedAt || [...shown.piece.cells, ...shown.piece.clear].includes(cell));
+  }
+
+  const HOLD = 500;   // milliseconds
+
   board.addEventListener('pointerdown', e => {
+    pointer = e.pointerType;
     if (e.button !== 0) return;
     const g = saved.game;
     const { door, cell } = e.target.dataset;
@@ -407,6 +422,13 @@
       // The whole floor plan is grabbed, so a drag may start beside the piece.
       board.setPointerCapture(e.pointerId);
       startDrag(e, { cell: at });
+      if (at !== null && onPreview(at)) {
+        board.classList.add('holding');
+        drag.hold = setTimeout(() => {
+          endDrag();
+          if (!preview().problems.length) act.place();
+        }, HOLD);
+      }
     } else if (g.status === 'closing' && at !== null) {
       painting = !selection.has(at);
       paint(at);
@@ -421,6 +443,8 @@
       if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
       if (!drag.moved) {
         drag.moved = dragged = true;
+        clearTimeout(drag.hold);
+        board.classList.remove('holding');
         if (drag.card !== undefined) { variant = drag.card; board.setPointerCapture(e.pointerId); }
       }
       return dragTo(e);
@@ -438,13 +462,12 @@
     painting = null;
     if (!drag || e.pointerId !== drag.id) return;
     const { moved, card, cell } = drag;
-    drag = null;
+    endDrag();
     // Cards are chosen by their click event, which also works from the keyboard.
     if (moved || card !== undefined || cell === null) return;
-    const shown = spot && preview();
     // A tap on the preview turns it; so does another tap on the same square,
     // even where the turned piece no longer covers it.
-    if (shown && (cell === turnedAt || [...shown.piece.cells, ...shown.piece.clear].includes(cell))) {
+    if (onPreview(cell)) {
       turnedAt = cell;
       return turn();
     }
@@ -453,11 +476,11 @@
     clearFeedback();
     render();
   });
-  window.addEventListener('pointercancel', () => { painting = null; drag = null; });
+  window.addEventListener('pointercancel', () => { painting = null; endDrag(); });
   board.addEventListener('contextmenu', e => {
     if (saved.game.status !== 'furnishing') return;
     e.preventDefault();
-    turn();
+    if (pointer === 'mouse') turn();
   });
 
   $('cards').addEventListener('click', e => {

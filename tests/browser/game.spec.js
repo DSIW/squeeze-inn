@@ -199,6 +199,53 @@ test('a piece is dragged onto the plan, turned by tapping, then placed', async (
   expect(errors).toEqual([]);
 });
 
+async function hold(page, selector, touch) {
+  const at = await centre(page, selector);
+  if (!touch) {
+    await page.mouse.move(at.x, at.y);
+    await page.mouse.down();
+    await page.waitForTimeout(800);
+    return page.mouse.up();
+  }
+  const session = await page.context().newCDPSession(page);
+  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
+  await page.waitForTimeout(800);
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+}
+
+test('holding the preview places it, unless it does not fit', async ({ page, hasTouch }) => {
+  const errors = watchErrors(page);
+  const game = async () => (await record(page, 'studio'))?.game;
+  await page.goto(PAGE);
+  await openChallenge(page, 'studio');
+
+  // On the door square nothing fits: holding neither places nor turns.
+  await cell(page, 0, hasTouch);
+  const before = await page.locator('#board').innerHTML();
+  await hold(page, 'rect.cell[data-cell="0"]', hasTouch);
+  expect((await game()).pieces).toHaveLength(0);
+  expect(await page.locator('#board').innerHTML()).toBe(before);
+
+  await cell(page, 9, hasTouch);
+  await hold(page, 'rect.cell[data-cell="9"]', hasTouch);
+  expect((await game()).pieces).toHaveLength(1);
+  expect((await game()).card).toBe(1);
+  expect(errors).toEqual([]);
+});
+
+test('turning one card leaves the other as it was', async ({ page }) => {
+  await page.goto(PAGE);
+  await openChallenge(page, 'studio');
+  const picture = i => page.locator(`[data-variant="${i}"] svg`).evaluate(e => e.outerHTML);
+  const first = await picture(0), second = await picture(1);
+  await click(page, 'Turn (R)');
+  expect(await picture(0)).not.toBe(first);
+  expect(await picture(1)).toBe(second);
+  await page.locator('[data-variant="1"]').click();
+  await page.locator('[data-variant="1"]').click();
+  expect(await picture(1)).not.toBe(second);
+});
+
 test('carrying a preview off the plan removes it', async ({ page, hasTouch }) => {
   await page.goto(PAGE);
   await openChallenge(page, 'studio');

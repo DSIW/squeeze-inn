@@ -8,7 +8,7 @@
 
   const levels = [
     { title: 'Placing and turning', example: ['##', '#.'],
-      text: 'Each card offers two pieces. Place one or skip the card. Drag it onto the floor plan, tap it to turn it, then press Place. Every furniture square scores a point, and the square inside the door stays free.' },
+      text: 'Each card offers two pieces. Place one or skip the card. Drag it onto the floor plan, tap it to turn it, and hold it to place it. Every furniture square scores a point, and the square inside the door stays free.' },
     { title: 'Free squares', example: ['###', 'ooo'],
       text: 'Dashed squares must stay free, and you must be able to walk from the door to all of them. A piece you cannot reach scores nothing. Pieces without dashed squares always score.' },
     { title: 'Walls and doors', example: ['##.', 'oo.'],
