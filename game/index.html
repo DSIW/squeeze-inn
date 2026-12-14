@@ -24,6 +24,9 @@
   button { font:inherit; padding:6px 12px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:inherit; cursor:pointer; }
   button:hover { background:#e8f1fc; }
   button[aria-pressed="true"] { border-color:var(--blue); background:#dcebfb; box-shadow:0 0 0 2px var(--blue) inset; }
+  button:disabled { opacity:.45; cursor:default; }
+  [data-act="place"]:enabled { background:var(--blue); border-color:var(--blue); color:#fff; }
+  #cards button { touch-action:none; user-select:none; cursor:grab; }
   .row { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; align-items:center; }
   #message { min-height:1.5em; color:var(--bad); font-weight:600; }
   .cell { fill:#f7faff; stroke:var(--line); }
@@ -72,10 +75,10 @@
     <aside>
       <section>
         <strong id="heading"></strong>
-        <div id="help"></div>
         <div class="row" id="cards"></div>
         <div class="row" id="actions"></div>
         <div id="message" role="status"></div>
+        <div id="help"></div>
       </section>
       <section>
         <div id="record"></div>

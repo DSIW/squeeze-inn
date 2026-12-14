@@ -17,12 +17,48 @@
   let intro = false;
 
   // Screen state. Everything about the game itself is in saved.game.
-  let variant = 0, turns = 0, hover = null, painting = null, armed = null;
+  // A preview stands where it was dropped (spot: the centre of the piece, in
+  // squares, so turning does not make it wander) until Place fixes it. A mouse
+  // also previews under the pointer (hover) while nothing has been dropped.
+  let variant = 0, turns = 0, spot = null, hover = null, turnedAt = null;
+  let drag = null, dragged = false, painting = null, armed = null;
   let selection = new Set();
   let error = null;                       // { error, cells } from a refused action
 
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { /* play on without saving */ } };
   const clearFeedback = () => { error = null; armed = null; };
+  const dropPreview = () => { spot = null; hover = null; turnedAt = null; drag = null; };
+
+  // ---- the preview ----
+  // The current piece as turned, with the size and the square the engine aims by.
+  function shape() {
+    const cells = E.orient(E.variant(P, saved.game, variant).shape, turns);
+    return {
+      w: Math.max(...cells.map(c => c.x)) + 1, h: Math.max(...cells.map(c => c.y)) + 1,
+      handle: cells.find(c => c.ch === '#'),
+    };
+  }
+
+  // The spot that puts the first solid part on this square.
+  function spotFor(cell) {
+    const { w, h, handle } = shape();
+    return { x: cell % B.width - handle.x + w / 2, y: Math.floor(cell / B.width) - handle.y + h / 2 };
+  }
+
+  // Where the engine should try the piece standing at a spot, kept on the board.
+  function anchorAt(at) {
+    const { w, h, handle } = shape();
+    const within = (value, room) => Math.max(0, Math.min(Math.round(value), room));
+    return (within(at.y - h / 2, B.height - h) + handle.y) * B.width + within(at.x - w / 2, B.width - w) + handle.x;
+  }
+
+  function preview() {
+    if (saved.game.status !== 'furnishing') return null;
+    const at = spot || (hover === null ? null : spotFor(hover));
+    if (!at) return null;
+    const anchor = anchorAt(at);
+    return { anchor, ...E.pieceAt(P, saved.game, variant, turns, anchor) };
+  }
 
   function resetSelection() {
     const g = saved.game;
@@ -33,7 +69,8 @@
   function apply(result) {
     if (result.error) { error = result; armed = null; return render(); }
     saved.game = result.state;
-    variant = 0; turns = 0; hover = null;
+    variant = 0; turns = 0;
+    dropPreview();
     clearFeedback();
     resetSelection();
     if (saved.game.status === 'finished') {
@@ -48,8 +85,9 @@
     const g = saved.game;
     const lost = g.frontDoor ? E.unreachable(P, g) : [];
     const view = { lost, ghost: null, ghostClass: '', doors: [], notes: [], marks: [] };
-    if (g.status === 'furnishing' && hover !== null) {
-      const { piece, problems } = E.pieceAt(P, g, variant, turns, hover);
+    const shown = preview();
+    if (shown) {
+      const { piece, problems } = shown;
       view.ghost = piece;
       if (problems.length) {
         view.ghostClass = 'ghost-bad';
@@ -160,14 +198,15 @@
     svg.innerHTML = out;
   }
 
-  function preview(item) {
+  function thumbnail(item) {
     const cells = E.orient(item.shape, turns);
     const w = Math.max(...cells.map(c => c.x)) + 1, h = Math.max(...cells.map(c => c.y)) + 1;
     return `<svg width="${w * 18}" height="${h * 18}" aria-hidden="true">` + cells.map(c =>
       `<rect class="${c.ch === '#' ? 'piece' : 'clear'}" x="${c.x * 18 + 2}" y="${c.y * 18 + 2}" width="14" height="14"/>`).join('') + '</svg>';
   }
 
-  const button = (act, text) => `<button data-act="${act}">${armed && armed.key === act ? 'Tap again to confirm' : text}</button>`;
+  const button = (act, text, extra = '') =>
+    `<button data-act="${act}" ${extra}>${armed && armed.key === act ? 'Tap again to confirm' : text}</button>`;
 
   function drawPanel(view) {
     const g = saved.game;
@@ -178,13 +217,15 @@
       help = 'Choose a place in an outer wall.';
     } else if (g.status === 'furnishing') {
       heading = `${room.name}: card ${g.card + 1} of ${room.cards.length}`;
-      help = 'Pick a variant, then a square for its first solid part. On touch screens, tap once to preview and again to place. Dashed squares must stay free and be reachable.';
+      help = 'Drag a piece onto the floor plan, or tap a square. Tap the preview to turn it, then press Place. Dashed squares must stay free and be reachable.';
       cards = [0, 1].map(i => {
         const item = E.variant(P, g, i);
-        return `<button data-variant="${i}" aria-pressed="${i === variant}">${preview(item)}<br>${item.name}</button>`;
+        return `<button data-variant="${i}" aria-pressed="${i === variant}">${thumbnail(item)}<br>${item.name}</button>`;
       }).join('');
       if (!P.walls && g.card + 1 === room.cards.length) help += ' This is the last card: it finishes the challenge.';
-      actions = button('turn', 'Turn (R)') + button('skip', 'Skip card');
+      const shown = spot && preview();
+      actions = button('place', 'Place', shown && !shown.problems.length ? '' : 'disabled')
+        + button('turn', 'Turn (R)') + button('skip', 'Skip card');
     } else if (g.status === 'closing') {
       heading = `${room.name}: draw the walls`;
       help = 'Tap or drag to mark the room’s squares, then choose an orange edge for the door. A finished room cannot be changed.';
@@ -262,7 +303,8 @@
   function forget() {
     $('report-text').hidden = true;
     $('report').textContent = 'Copy game report';
-    variant = 0; turns = 0; hover = null; painting = null;
+    variant = 0; turns = 0; painting = null;
+    dropPreview();
     clearFeedback();
   }
 
@@ -291,9 +333,16 @@
     return false;
   }
 
+  function turn() {
+    turns = (turns + 1) % 4;
+    clearFeedback();
+    render();
+  }
+
   const act = {
     next: () => open(list[list.indexOf(P) + 1].id),
-    turn: () => { turns = (turns + 1) % 4; clearFeedback(); render(); },
+    place: () => { if (spot) apply(E.place(P, saved.game, variant, turns, preview().anchor)); },
+    turn,
     skip: () => apply(E.skip(P, saved.game)),
     undo: () => apply(E.undo(P, saved.game)),
     leave: () => {
@@ -324,41 +373,101 @@
     return el && el.dataset && el.dataset.cell !== undefined ? Number(el.dataset.cell) : null;
   };
 
+  // A pointer position in squares, not rounded.
+  function onBoard(e) {
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(board.getScreenCTM().inverse());
+    return { x: p.x / SIZE, y: p.y / SIZE };
+  }
+
+  function startDrag(e, from) {
+    dragged = false;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, ...from };
+  }
+
+  // Under a finger the piece floats above it, so it can be seen.
+  function dragTo(e) {
+    const p = onBoard(e);
+    if (e.pointerType === 'touch') p.y -= shape().h / 2 + 1;
+    // Carried off the floor plan, the preview goes away.
+    spot = p.x >= 0 && p.y >= 0 && p.x <= B.width && p.y <= B.height ? p : null;
+    hover = null; turnedAt = null;
+    clearFeedback();
+    render();
+  }
+
   board.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
     const g = saved.game;
     const { door, cell } = e.target.dataset;
+    const at = cell === undefined ? null : Number(cell);
     if (door !== undefined) {
       const [c, side] = door.split(':');
       chooseDoor(Number(c), side);
-    } else if (cell !== undefined) {
-      const at = Number(cell);
-      if (g.status === 'furnishing') {
-        if (e.pointerType === 'touch' && hover !== at) { hover = at; clearFeedback(); return render(); }
-        hover = at;
-        apply(E.place(P, g, variant, turns, at));
-      } else if (g.status === 'closing') {
-        painting = !selection.has(at);
-        paint(at);
-      }
+    } else if (g.status === 'furnishing') {
+      // The whole floor plan is grabbed, so a drag may start beside the piece.
+      board.setPointerCapture(e.pointerId);
+      startDrag(e, { cell: at });
+    } else if (g.status === 'closing' && at !== null) {
+      painting = !selection.has(at);
+      paint(at);
     }
   });
+  $('cards').addEventListener('pointerdown', e => {
+    const card = e.target.closest('[data-variant]');
+    if (card && e.button === 0) startDrag(e, { card: Number(card.dataset.variant) });
+  });
   window.addEventListener('pointermove', e => {
+    if (drag && e.pointerId === drag.id) {
+      if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
+      if (!drag.moved) {
+        drag.moved = dragged = true;
+        if (drag.card !== undefined) { variant = drag.card; board.setPointerCapture(e.pointerId); }
+      }
+      return dragTo(e);
+    }
     const at = cellUnder(e);
-    if (at === null) return;
     if (painting !== null) {
-      if (selection.has(at) !== painting) paint(at);
-    } else if (saved.game.status === 'furnishing' && at !== hover && e.pointerType !== 'touch') {
+      if (at !== null && selection.has(at) !== painting) paint(at);
+    } else if (saved && saved.game.status === 'furnishing' && !spot && at !== hover && e.pointerType === 'mouse') {
       hover = at;
       clearFeedback();
       render();
     }
   });
-  window.addEventListener('pointerup', () => { painting = null; });
-  window.addEventListener('pointercancel', () => { painting = null; });
+  window.addEventListener('pointerup', e => {
+    painting = null;
+    if (!drag || e.pointerId !== drag.id) return;
+    const { moved, card, cell } = drag;
+    drag = null;
+    // Cards are chosen by their click event, which also works from the keyboard.
+    if (moved || card !== undefined || cell === null) return;
+    const shown = spot && preview();
+    // A tap on the preview turns it; so does another tap on the same square,
+    // even where the turned piece no longer covers it.
+    if (shown && (cell === turnedAt || [...shown.piece.cells, ...shown.piece.clear].includes(cell))) {
+      turnedAt = cell;
+      return turn();
+    }
+    spot = spotFor(cell);
+    turnedAt = null;
+    clearFeedback();
+    render();
+  });
+  window.addEventListener('pointercancel', () => { painting = null; drag = null; });
+  board.addEventListener('contextmenu', e => {
+    if (saved.game.status !== 'furnishing') return;
+    e.preventDefault();
+    turn();
+  });
 
   $('cards').addEventListener('click', e => {
     const chosen = e.target.closest('[data-variant]');
-    if (chosen) { variant = Number(chosen.dataset.variant); clearFeedback(); render(); }
+    if (!chosen || (dragged && e.detail)) return;
+    const index = Number(chosen.dataset.variant);
+    if (index === variant) return turn();
+    variant = index;
+    clearFeedback();
+    render();
   });
   $('actions').addEventListener('click', e => {
     const chosen = e.target.closest('[data-act]');
@@ -367,6 +476,7 @@
   window.addEventListener('keydown', e => {
     if (!P || intro || saved.game.status !== 'furnishing' || e.ctrlKey || e.metaKey) return;
     if (e.key === 'r' || e.key === 'R') act.turn();
+    if (e.key === 'Enter' && !e.target.closest('button')) act.place();
   });
   $('levels').addEventListener('click', e => {
     const chosen = e.target.closest('[data-challenge]');

@@ -95,7 +95,7 @@ Changed:
 
 ## Status
 
-M1 to M6 are built: explanations, highlights, preview, undo, level
+M1 to M6 and S4 (dragging) are built: explanations, highlights, preview, undo, level
 introductions and the challenge list, with ten challenges. M7 (phone) still
 needs testing by hand.
 

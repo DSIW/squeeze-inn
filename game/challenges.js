@@ -8,7 +8,7 @@
 
   const levels = [
     { title: 'Placing and turning', example: ['##', '#.'],
-      text: 'Each card offers two pieces. Place one or skip the card. Turn a piece to make it fit. Every furniture square scores a point, and the square inside the door stays free.' },
+      text: 'Each card offers two pieces. Place one or skip the card. Drag it onto the floor plan, tap it to turn it, then press Place. Every furniture square scores a point, and the square inside the door stays free.' },
     { title: 'Free squares', example: ['###', 'ooo'],
       text: 'Dashed squares must stay free, and you must be able to walk from the door to all of them. A piece you cannot reach scores nothing. Pieces without dashed squares always score.' },
     { title: 'Walls and doors', example: ['##.', 'oo.'],
@@ -16,7 +16,7 @@
     { title: 'A shared hallway', example: ['#.#', 'o.o'],
       text: 'Two rooms share the hallway. Each needs its own door on it. Leave enough space for the second room: a room that does not fit is left out and costs 3 points.' },
     { title: 'Little space', example: ['##o', '#..'],
-      text: 'Three rooms in an awkward flat. There is not room for every large piece, so choose where the space goes.' },
+      text: 'Three rooms in an awkward flat. Space is short, so choose where it goes.' },
   ];
 
   const list = [

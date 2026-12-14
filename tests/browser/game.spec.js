@@ -19,10 +19,37 @@ async function press(page, selector, touch) {
 
 const cell = (page, c, touch) => press(page, `rect.cell[data-cell="${c}"]`, touch);
 
-// Touch previews on the first tap and places on the second.
+// A tap previews, Place fixes it.
 async function place(page, c, touch) {
   await cell(page, c, touch);
-  if (touch) await cell(page, c, touch);
+  await click(page, 'Place');
+}
+
+// Tapping the chosen card turns it, so only tap the other one.
+async function choose(page, variant) {
+  const card = page.locator(`[data-variant="${variant}"]`);
+  if (await card.getAttribute('aria-pressed') !== 'true') await card.click();
+}
+
+async function centre(page, selector) {
+  const box = await page.locator(selector).boundingBox();
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+}
+
+// A real finger (through the browser's own touch input) or the mouse.
+async function dragBetween(page, from, to, touch) {
+  const steps = [1, 2, 3, 4, 5, 6].map(i => ({ x: from.x + (to.x - from.x) * i / 6, y: from.y + (to.y - from.y) * i / 6 }));
+  if (!touch) {
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    for (const p of steps) await page.mouse.move(p.x, p.y);
+    return page.mouse.up();
+  }
+  const session = await page.context().newCDPSession(page);
+  const send = (type, points) => session.send('Input.dispatchTouchEvent', { type, touchPoints: points });
+  await send('touchStart', [from]);
+  for (const p of steps) await send('touchMove', [p]);
+  await send('touchEnd', []);
 }
 
 const click = (page, name) => page.getByRole('button', { name, exact: true }).click();
@@ -42,7 +69,7 @@ async function replay(page, c, touch) {
     if (a.type === 'door') await press(page, `[data-door="${a.cell}:${a.side}"]`, touch);
     if (a.type === 'skip') await click(page, 'Skip card');
     if (a.type === 'place') {
-      await page.locator(`[data-variant="${a.variant}"]`).click();
+      await choose(page, a.variant);
       for (let i = 0; i < a.turns; i++) await click(page, 'Turn (R)');
       await place(page, a.anchor, touch);
     }
@@ -113,7 +140,8 @@ test('problems are explained: refusal, preview, unreachable and walls', async ({
   await openChallenge(page, 'first-office');
   await press(page, '[data-door="0:w"]', hasTouch);
 
-  await place(page, 0, hasTouch);
+  await cell(page, 0, hasTouch);
+  await expect(page.getByRole('button', { name: 'Place', exact: true })).toBeDisabled();
   await expect(message).toContainText('inside the door free');
   await expect(page.locator('rect.problem')).not.toHaveCount(0);
   await shot('1-refused');
@@ -129,6 +157,58 @@ test('problems are explained: refusal, preview, unreachable and walls', async ({
   await expect(message).toContainText('Include the whole desk');
   await expect(page.locator('line.edge')).toHaveCount(0);
   await shot('2-walls-problem');
+});
+
+test('a piece is dragged onto the plan, turned by tapping, then placed', async ({ page, hasTouch }, info) => {
+  const errors = watchErrors(page), shot = shooter(page, info);
+  const placeButton = page.getByRole('button', { name: 'Place', exact: true });
+  const ghost = page.locator('rect.ghost-ok, rect.ghost-warn, rect.ghost-bad');
+  const pieces = async () => (await record(page, 'studio'))?.game.pieces ?? [];
+  const size = () => ghost.evaluateAll(rects => {
+    const x = rects.map(r => +r.getAttribute('x')), y = rects.map(r => +r.getAttribute('y'));
+    return [Math.max(...x) - Math.min(...x), Math.max(...y) - Math.min(...y)];
+  });
+  await page.goto(PAGE);
+  await openChallenge(page, 'studio');
+  await expect(placeButton).toBeDisabled();
+
+  const scrolled = await page.evaluate(() => scrollY);
+  const target = await centre(page, 'rect.cell[data-cell="10"]');
+  // A finger carries the piece above itself.
+  if (hasTouch) target.y += 90;
+  await dragBetween(page, await centre(page, '[data-variant="1"]'), target, hasTouch);
+  expect(await page.evaluate(() => scrollY)).toBe(scrolled);
+  await expect(page.locator('[data-variant="1"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(ghost).not.toHaveCount(0);
+  expect(await pieces()).toHaveLength(0);
+  await shot('1-dropped');
+
+  // Repeated taps on one square turn the piece all the way round.
+  const first = await size();
+  const [at] = await ghost.evaluateAll(r => r.map(e => [+e.getAttribute('x'), +e.getAttribute('y'), +e.getAttribute('width')]));
+  const square = Math.floor((at[1] + at[2] / 2) / 48) * 4 + Math.floor((at[0] + at[2] / 2) / 48);
+  await cell(page, square, hasTouch);
+  expect(await size()).not.toEqual(first);
+  for (let i = 0; i < 3; i++) await cell(page, square, hasTouch);
+  expect(await size()).toEqual(first);
+
+  await placeButton.click();
+  expect(await pieces()).toHaveLength(1);
+  await expect(ghost).toHaveCount(0);
+  await shot('2-placed');
+  expect(errors).toEqual([]);
+});
+
+test('carrying a preview off the plan removes it', async ({ page, hasTouch }) => {
+  await page.goto(PAGE);
+  await openChallenge(page, 'studio');
+  await cell(page, 9, hasTouch);
+  await expect(page.locator('rect[class^="ghost"]')).not.toHaveCount(0);
+  const help = await centre(page, '#help');
+  if (hasTouch) help.y += 60;
+  await dragBetween(page, await centre(page, 'rect.cell[data-cell="9"]'), help, hasTouch);
+  await expect(page.locator('rect[class^="ghost"]')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Place', exact: true })).toBeDisabled();
 });
 
 test('an unfinished game is still there after a reload', async ({ page, hasTouch }) => {

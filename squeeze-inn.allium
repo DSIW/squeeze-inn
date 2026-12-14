@@ -435,6 +435,10 @@ surface AttemptInPlay {
         -- Before a piece is placed, the player sees whether it is refused or
         -- would not score, and why.
 
+    @guarantee PlacingIsConfirmed
+        -- A previewed piece can be moved and turned freely, by dragging or
+        -- tapping. It is placed only when the player confirms it.
+
     @guarantee UnreachableMarked
         -- A piece that would not score is marked as such. Until the room's
         -- walls exist this is provisional, judged from the front door.
