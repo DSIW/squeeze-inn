@@ -93,9 +93,9 @@ Changed:
 | S3 | A score breakdown, including when the total is cut off at 0 |
 | S4 | Drag a piece onto the board as an alternative to tapping |
 
-## Prototype status
+## Status
 
-M1 to M4 are in the prototype: reasons and highlighted squares for every
+M1 to M4 are in the game: reasons and highlighted squares for every
 problem, an explaining preview, grey unreachable pieces and undo. M7 (phone) is
 partly there and needs testing by hand. M5 and M6 (introductions, challenge
 list) and the challenges themselves are still missing.
@@ -137,7 +137,7 @@ was refused, and wants to try the next level.
 - Live rounds for 2 to 6 players; same-room companion app
 - Scenario campaign; friend groups or leaderboards
 
-## Specification and prototype
+## Specification and game
 
 [`../squeeze-inn.allium`](../squeeze-inn.allium) matches this document. The
-prototype does not yet; see [`../prototype/README.md`](../prototype/README.md).
+game does not yet; see [`../game/README.md`](../game/README.md).

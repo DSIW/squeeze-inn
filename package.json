@@ -1,7 +1,7 @@
 {
   "name": "squeeze-inn",
   "scripts": {
-    "test": "node --test prototype/test/*.test.js",
+    "test": "node --test game/test/*.test.js",
     "test:browser": "playwright test",
     "check:spec": "node scripts/check-spec.js"
   },

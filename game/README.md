@@ -1,4 +1,4 @@
-# Squeeze Inn prototype
+# Squeeze Inn
 
 One hand-made puzzle, to find out whether the game is fun. Architecture:
 `../docs/architecture.md`. Rules: `../squeeze-inn.allium`.

@@ -1,13 +1,13 @@
 # Squeeze Inn
 
 An original room-furnishing puzzle with fixed challenges. Working title.
-Requirements: `docs/prd.md`. The prototype still lags behind the spec.
+Requirements: `docs/prd.md`. The game does not yet cover all of the spec.
 
 ## Layout
 
 - `squeeze-inn.allium`: what the game does. The source of truth for behaviour.
-- `prototype/engine.js`: rules, no DOM. `prototype/app.js`: screen and input.
-- `prototype/test/`: rule tests. `tests/browser/`: phone and desktop tests.
+- `game/engine.js`: rules, no DOM. `game/app.js`: screen and input.
+- `game/test/`: rule tests. `tests/browser/`: phone and desktop tests.
 - The repository is public: no secrets or personal data in files or commits.
 - `docs/plan.md`, `docs/software-factory.md`: where this is going.
 
@@ -18,7 +18,7 @@ Requirements: `docs/prd.md`. The prototype still lags behind the spec.
     npm run test:browser        # needs: npx playwright install chromium
     npm run check:spec          # needs the allium CLI, 3.6.1
 
-The game itself has no build step: open `prototype/index.html`.
+The game itself has no build step: open `game/index.html`.
 
 ## Done means
 
