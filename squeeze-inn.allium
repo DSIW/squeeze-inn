@@ -89,7 +89,7 @@ entity Challenge {
 entity Attempt {
     player: Player
     challenge: Challenge
-    status: placing_front_door | furnishing | closing_room | finished | abandoned
+    status: placing_front_door | furnishing | closing_room | reviewing | finished | abandoned
     room_number: Integer
     card_number: Integer
     front_door: Edge?
@@ -102,6 +102,10 @@ entity Attempt {
         placing_front_door -> furnishing
         furnishing -> closing_room
         furnishing -> finished
+        furnishing -> reviewing
+        reviewing -> furnishing
+        reviewing -> finished
+        reviewing -> abandoned
         closing_room -> furnishing
         closing_room -> finished
         placing_front_door -> abandoned
@@ -141,7 +145,7 @@ rule StartWithOwnWalls {
     requires: challenge.draws_walls
 
     ensures:
-        for a in Attempts where player = player and challenge = challenge and status in {placing_front_door, furnishing, closing_room}:
+        for a in Attempts where player = player and challenge = challenge and status in {placing_front_door, furnishing, closing_room, reviewing}:
             a.status = abandoned
     ensures: Attempt.created(
         player: player,
@@ -162,7 +166,7 @@ rule StartInReadyMadeRoom {
     requires: not challenge.draws_walls
 
     ensures:
-        for a in Attempts where player = player and challenge = challenge and status in {placing_front_door, furnishing, closing_room}:
+        for a in Attempts where player = player and challenge = challenge and status in {placing_front_door, furnishing, closing_room, reviewing}:
             a.status = abandoned
     ensures: Attempt.created(
         player: player,
@@ -241,6 +245,7 @@ rule EmptyRoomLeftOut {
     when: CardResolved(attempt)
 
     requires: is_last_card_of_room(attempt)
+    requires: attempt.challenge.draws_walls
     requires: not has_pieces_in_current_room(attempt)
 
     ensures: RoomLeftOut(attempt)
@@ -251,9 +256,20 @@ rule ReadyMadeRoomDone {
 
     requires: is_last_card_of_room(attempt)
     requires: not attempt.challenge.draws_walls
-    requires: has_pieces_in_current_room(attempt)
 
-    ensures: AttemptFinished(attempt)
+    ensures: attempt.status = reviewing
+}
+
+-- The player looks at the result first and may still undo. A room with
+-- nothing in it counts as left out.
+rule FinishReadyMadeRoom {
+    when: PlayerFinishesRoom(player, attempt)
+
+    requires: attempt.status = reviewing
+
+    ensures:
+        if has_pieces_in_current_room(attempt): AttemptFinished(attempt)
+        else: RoomLeftOut(attempt)
 }
 
 -- A legal room is one connected area of at least minimum_room_squares,
@@ -278,6 +294,7 @@ rule CloseRoom {
 rule LeaveRoomOut {
     when: PlayerLeavesRoomOut(player, attempt)
 
+    requires: attempt.challenge.draws_walls
     requires: attempt.status in {furnishing, closing_room}
 
     ensures: RoomLeftOut(attempt)
@@ -332,11 +349,12 @@ rule UndoStep {
     when: PlayerUndoes(player, attempt)
 
     requires: attempt.status = closing_room
+              or attempt.status = reviewing
               or (attempt.status = furnishing and attempt.card_number > 1)
 
     ensures:
         let card =
-            if attempt.status = closing_room: attempt.card_number
+            if attempt.status in {closing_room, reviewing}: attempt.card_number
             else: attempt.card_number - 1
         for p in attempt.placements where room_number = attempt.room_number and card_number = card:
             attempt.placements.remove(p)
@@ -347,7 +365,7 @@ rule UndoStep {
 rule AbandonAttempt {
     when: PlayerAbandonsAttempt(player, attempt)
 
-    requires: attempt.status in {placing_front_door, furnishing, closing_room}
+    requires: attempt.status in {placing_front_door, furnishing, closing_room, reviewing}
 
     ensures: attempt.status = abandoned
 }
@@ -420,6 +438,7 @@ surface AttemptInPlay {
         PlayerSkipsCard(viewer, attempt)
         PlayerUndoes(viewer, attempt)
         PlayerClosesRoom(viewer, attempt, room)
+        PlayerFinishesRoom(viewer, attempt)
         PlayerLeavesRoomOut(viewer, attempt)
         PlayerAbandonsAttempt(viewer, attempt)
 
@@ -433,6 +452,10 @@ surface AttemptInPlay {
     @guarantee PreviewExplains
         -- Before a piece is placed, the player sees whether it is refused or
         -- would not score, and why.
+
+    @guarantee PlacingIsConfirmed
+        -- A previewed piece can be moved and turned freely, by dragging or
+        -- tapping. It is placed only when the player confirms it.
 
     @guarantee UnreachableMarked
         -- A piece that would not score is marked as such. Until the room's

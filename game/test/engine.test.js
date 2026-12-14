@@ -1,17 +1,18 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const E = require('../engine.js');
-const puzzle = require('../puzzle.js');
+const puzzle = require('./fixture.js');
 
 const b = E.board(puzzle);
 const at = (x, y) => y * b.width + x;
-const start = () => E.placeFrontDoor(puzzle, E.newGame(), at(0, 0), 'w').state;
+const start = () => E.placeFrontDoor(puzzle, E.newGame(puzzle), at(0, 0), 'w').state;
 const ok = result => { assert.strictEqual(result.error, undefined); return result.state; };
 const skips = (state, n) => { for (let i = 0; i < n; i++) state = ok(E.skip(puzzle, state)); return state; };
 
 // A small flat for exact cases: one room, a 2x1 sofa with free squares, a plant.
 const f = (name, ...shape) => ({ name, shape });
 const tiny = {
+  walls: true,
   outline: ['######', '######', '######', '######'],
   rooms: [{ name: 'Room', cards: [
     [f('sofa', '##', 'oo'), f('chair', '#', 'o')],
@@ -19,11 +20,11 @@ const tiny = {
     [f('shelf', '#'), f('long shelf', '###')],
   ] }],
 };
-const tinyStart = () => E.placeFrontDoor(tiny, E.newGame(), 0, 'w').state;
+const tinyStart = () => E.placeFrontDoor(tiny, E.newGame(tiny), 0, 'w').state;
 const t = (x, y) => y * 6 + x;
 
 test('front door must be in an outer wall', () => {
-  assert.ok(E.placeFrontDoor(puzzle, E.newGame(), at(4, 3), 'n').error);
+  assert.ok(E.placeFrontDoor(puzzle, E.newGame(puzzle), at(4, 3), 'n').error);
   assert.ok(start());
 });
 
@@ -39,7 +40,7 @@ test('the tapped square is part of the piece, also after turning', () => {
 });
 
 test('refusals name the cause and the squares', () => {
-  assert.match(E.place(puzzle, start(), 0, 0, at(0, 0)).error, /front door/);
+  assert.match(E.place(puzzle, start(), 0, 0, at(0, 0)).error, /inside the door free/);
   assert.match(E.place(puzzle, start(), 0, 0, at(10, 0)).error, /long sofa would be outside/);
   const s = ok(E.place(tiny, tinyStart(), 0, 0, t(2, 1)));
   const onSofa = E.place(tiny, s, 0, 0, t(2, 1));
@@ -126,7 +127,7 @@ test('random games can always be finished', () => {
   const cells = [...b.inside];
   for (let game = 0; game < 50; game++) {
     let s = null;
-    while (!s) s = E.placeFrontDoor(puzzle, E.newGame(), cells[rnd(cells.length)], 'nesw'[rnd(4)]).state;
+    while (!s) s = E.placeFrontDoor(puzzle, E.newGame(puzzle), cells[rnd(cells.length)], 'nesw'[rnd(4)]).state;
     let actions = 0;
     while (s.status !== 'finished') {
       assert.ok(++actions < 30, `game ${game} does not end`);
@@ -142,4 +143,52 @@ test('random games can always be finished', () => {
     }
     assert.ok(s.result.total >= 0);
   }
+});
+
+// ---- the challenges ----
+const { levels, list } = require('../challenges.js');
+const { apply } = require('./solver.js');
+const solutions = require('./solutions.json');
+
+test('there are two challenges for each of the five levels', () => {
+  assert.deepStrictEqual(list.map(c => c.level), [1, 1, 2, 2, 3, 3, 4, 4, 5, 5]);
+  assert.strictEqual(levels.length, 5);
+  assert.strictEqual(new Set(list.map(c => c.id)).size, list.length);
+});
+
+test('levels 1 and 2 are ready-made rooms; later levels draw walls', () => {
+  for (const c of list) {
+    assert.strictEqual(c.walls, c.level > 2, c.id);
+    const free = c.rooms.some(r => r.cards.flat().some(f => f.shape.join('').includes('o')));
+    assert.strictEqual(free, c.level > 1, `${c.id}: free squares start at level 2`);
+    assert.strictEqual(c.rooms.length, [1, 1, 1, 2, 3][c.level - 1], c.id);
+  }
+});
+
+// Each challenge is proven solvable: a recorded game builds every room and
+// reaches the master score. Re-record with test/find-solutions.js.
+for (const c of list) {
+  test(`${c.id} can be mastered`, () => {
+    assert.ok(c.complete < c.master);
+    let s = E.newGame(c);
+    for (const action of solutions[c.id].actions) s = ok(apply(c, s, action));
+    assert.strictEqual(s.status, 'finished');
+    assert.deepStrictEqual(s.leftOut, []);
+    assert.ok(s.result.total >= c.master, `${s.result.total} < ${c.master}`);
+  });
+}
+
+test('a ready-made room can be undone after its last card, until it is finished', () => {
+  const c = list[0];
+  let s = E.newGame(c);
+  assert.strictEqual(s.status, 'furnishing');
+  assert.ok(E.leaveRoomOut(c, s).error);
+  for (let i = 0; i < 4; i++) s = ok(E.skip(c, s));
+  assert.strictEqual(s.status, 'review');
+  assert.ok(E.leaveRoomOut(c, s).error);
+  const back = ok(E.undo(c, s));
+  assert.deepStrictEqual([back.status, back.card], ['furnishing', 3]);
+  s = ok(E.finish(c, s));
+  assert.deepStrictEqual([s.status, s.result.total], ['finished', 0]);
+  assert.ok(E.undo(c, s).error);
 });
