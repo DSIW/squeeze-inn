@@ -263,6 +263,17 @@
     return { state: advance(puzzle, state) };
   }
 
+  // Cards still to come, by number only: after the one on show in this room,
+  // and in the rooms after it.
+  function remaining(puzzle, state) {
+    if (state.status === 'finished') return { here: 0, later: 0 };
+    const cards = puzzle.rooms.map(r => r.cards.length);
+    const later = cards.slice(state.room + 1).reduce((t, n) => t + n, 0);
+    const here = state.status === 'door' ? cards[state.room]
+      : state.status === 'furnishing' ? cards[state.room] - state.card - 1 : 0;
+    return { here, later };
+  }
+
   const cardsDone = state => state.status === 'closing' || state.status === 'review';
   const canUndo = state => cardsDone(state) || (state.status === 'furnishing' && state.card > 0);
 
@@ -298,7 +309,7 @@
 
   const api = {
     SIDES, board, step, orient, newGame, variant, pieceAt, unreachable, wallProblems, doorOptions,
-    score, placeFrontDoor, place, skip, canUndo, undo, finish, closeRoom, leaveRoomOut,
+    score, placeFrontDoor, place, skip, canUndo, undo, finish, closeRoom, leaveRoomOut, remaining,
   };
   if (typeof module !== 'undefined') module.exports = api;
   else root.Engine = api;

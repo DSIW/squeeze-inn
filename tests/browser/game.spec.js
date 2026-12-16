@@ -136,6 +136,20 @@ test('a challenge with walls can be mastered on screen', async ({ page, hasTouch
   expect(errors).toEqual([]);
 });
 
+// The recorded game of every other challenge is played through the screen too;
+// the phone project already plays two of them, the screen is the same.
+for (const c of list.filter(c => !['box-room', 'two-rooms'].includes(c.id))) {
+  test(`${c.id} can be mastered on screen`, async ({ page, hasTouch }) => {
+    test.skip(hasTouch, 'the phone project plays two challenges');
+    const errors = watchErrors(page);
+    await page.goto(PAGE);
+    await openChallenge(page, c.id);
+    await replay(page, c, false);
+    await expect(page.locator('#heading')).toContainText('Mastered');
+    expect(errors).toEqual([]);
+  });
+}
+
 test('problems are explained: refusal, preview, unreachable and walls', async ({ page, hasTouch }, info) => {
   const shot = shooter(page, info), message = page.locator('#message');
   await page.goto(PAGE);
@@ -283,6 +297,25 @@ test('the last card of a ready-made room can still be undone', async ({ page, ha
   await click(page, 'Skip card');
   await click(page, 'Finish');
   await expect(page.locator('#heading')).toContainText('points');
+});
+
+test('the cards still to come are counted, not named', async ({ page, hasTouch }) => {
+  const remaining = page.locator('#remaining');
+  await page.goto(PAGE);
+  await openChallenge(page, 'studio');
+  await expect(remaining).toHaveText('After this card: 4 pieces here.');
+  await click(page, 'Skip card');
+  await expect(remaining).toHaveText('After this card: 3 pieces here.');
+  for (let i = 0; i < 3; i++) await click(page, 'Skip card');
+  await expect(remaining).toHaveText('This is the last card.');
+  await click(page, 'Undo');
+  await expect(remaining).toHaveText('After this card: 1 piece here.');
+
+  await page.getByRole('button', { name: 'All challenges' }).click();
+  await openChallenge(page, 'two-rooms');
+  await expect(remaining).toHaveText('Still to come: 4 pieces in the first room, 4 pieces in later rooms.');
+  await press(page, '[data-door="0:w"]', hasTouch);
+  await expect(remaining).toHaveText('After this card: 3 pieces here, 4 pieces in later rooms.');
 });
 
 test('a game report carries the challenge and the moves', async ({ page, hasTouch }) => {

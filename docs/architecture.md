@@ -11,10 +11,10 @@ Rule: add nothing until version 1 needs it.
 | 3 | Rules in `engine.js`, no DOM; the screen only draws state and sends actions | Rules are testable; the screen can be redone | Never |
 | 4 | Game state is plain data | Saving and undo are trivial; a result can be shared | Never |
 | 5 | One SVG board, redrawn in full | Small board, simple code | Redraw is visibly slow |
-| 6 | Challenges are data files, checked by a test | Adding a challenge needs no code | An editor is wanted |
+| 6 | Challenges are data files, checked by tests: solvable, tight, replayed on screen | Adding a challenge needs no code | An editor is wanted |
 | 7 | Results in `localStorage`, no accounts | Nothing personal to store or protect | Results must follow the player |
 | 8 | Hosting on GitHub Pages | Free, deploys from `main` | A server is needed |
-| 9 | Tests: `node:test`, Playwright (phone and desktop), `allium check` | Covers rules, screens and spec | |
+| 9 | Tests: `node:test`, Playwright (phone and desktop), `allium check` | Covers rules, screens and spec. Play tests are deterministic: recorded games and seeded random games, never luck | |
 
 ## Deliberately not decided yet
 
