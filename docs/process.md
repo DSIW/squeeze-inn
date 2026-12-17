@@ -3,6 +3,15 @@
 How work moves from idea to release, who decides, and which loops run on their
 own. Issues are the tracker: labels follow `/triage`.
 
+## Commits and titles
+
+[Conventional Commits](https://www.conventionalcommits.org): `type(scope): summary`,
+types `feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `build`, `ci`, `chore`,
+`revert`; `!` after the type marks a breaking change. Pull requests are squash-merged,
+so the **pull request title** is the commit on `main` and CI checks it
+(`scripts/check-title.js`). Reference the issue in the body (`closes #12`).
+Commits on a branch should follow it too, but only the title is enforced.
+
 ## Principles
 
 - Everything that is cheap to undo runs without a person. A merge to `main` is

@@ -27,6 +27,11 @@ jobs:
           tar xzf "$file" -C "$RUNNER_TEMP/bin"
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
           rm "$file"
+      - name: Pull request title follows Conventional Commits
+        if: ${{ github.event_name == 'pull_request' }}
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: node scripts/check-title.js "$TITLE"
       - run: npm ci
       - run: npm run lint
       - run: npm run check:spec
