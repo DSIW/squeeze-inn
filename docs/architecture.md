@@ -8,7 +8,7 @@ Rule: add nothing until version 1 needs it.
 |---|---|---|---|
 | 1 | Static web page: HTML, CSS, plain JavaScript | No server to run; works on phone and desktop | A native app is wanted |
 | 2 | No framework, no build step, classic scripts | Opens straight from disk; nothing to upgrade | The screen code gets hard to follow (around 1,000 lines) |
-| 3 | Rules in `engine.js`, no DOM; the screen only draws state and sends actions | Rules are testable; the screen can be redone | Never |
+| 3 | Rules in `engine/` (small files per topic), no DOM; the screen only draws state and sends actions | Rules are testable; the screen can be redone | Never |
 | 4 | Game state is plain data | Saving and undo are trivial; a result can be shared | Never |
 | 5 | One SVG board, redrawn in full | Small board, simple code | Redraw is visibly slow |
 | 6 | Challenges are data files, checked by tests: solvable, tight, replayed on screen | Adding a challenge needs no code | An editor is wanted |

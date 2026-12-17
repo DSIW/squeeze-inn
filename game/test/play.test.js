@@ -2,7 +2,7 @@
 // tightness of every flat. Nothing here depends on luck or on the screen.
 const test = require('node:test');
 const assert = require('node:assert');
-const E = require('../engine.js');
+const E = require('../engine/index.js');
 const { list } = require('../challenges.js');
 const { apply, solve } = require('./solver.js');
 const { randomGame, broken } = require('./player.js');

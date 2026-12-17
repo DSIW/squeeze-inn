@@ -1,6 +1,6 @@
 // A player that makes legal moves from a seed, and the facts that must hold
 // in every position. Same seed, same game: the tests never depend on luck.
-const E = require('../engine.js');
+const E = require('../engine/index.js');
 const { apply, closings, random } = require('./solver.js');
 
 // Plays one whole game. Returns every step with the state before and after.

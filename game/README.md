@@ -7,7 +7,7 @@ Play: open `index.html` in a browser. No build step, no server.
 
 ## Files
 
-- `engine.js`: rules, no screen code
+- `engine/`: rules, no screen code: `geometry` (grid), `state`, `placing`, `reach`, `walls`, `score`, `play` (actions); `index.js` joins them for Node
 - `challenges.js`: the ten challenges and the level introductions
 - `app.js`: screen and input
 - `test/`: rule and play tests. `solutions.json` holds a winning game per challenge.
