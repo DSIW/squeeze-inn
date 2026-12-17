@@ -33,6 +33,12 @@ The game itself has no build step: open `game/index.html`.
 
 Own name, art, rule text and puzzles. Do not copy another game's content.
 
+## Commits
+
+Conventional Commits: `type(scope): summary`. Pull request titles follow it too; CI checks them.
+
 ## Merging
 
-Only the owner merges. Agents open pull requests and never push to `main`.
+Never push to `main`. Agents open pull requests and may squash-merge their own
+when the merge gate in `docs/process.md` is met. Changes on its human list
+(scope, requirements, rule meaning, CI, releases, settings) wait for the owner.
