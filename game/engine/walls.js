@@ -7,7 +7,7 @@
   const { builtCells, furnitureCells, piecesOfRoom } = need('state');
   const { cutOff } = need('reach');
 
-  const MIN_ROOM = 4;
+  const MIN_ROOM = need('config').CONFIG.minimumRoomSquares;
 
   // ---- walls ----
   // Everything that makes the marked squares an illegal room.

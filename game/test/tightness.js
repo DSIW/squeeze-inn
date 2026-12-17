@@ -11,7 +11,7 @@ function ceiling(c) {
 }
 
 // Spare squares allowed: a hallway and the odd gap, three per room.
-const allowedSpare = c => 3 * c.rooms.length;
+const allowedSpare = c => E.CONFIG.spareSquaresPerRoom * c.rooms.length;
 
 // Hallway squares that are not needed to walk from the front door to every
 // room door: whatever the shortest walks do not cross.
