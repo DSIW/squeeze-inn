@@ -1,6 +1,6 @@
 # Housekeeping
 
-A scheduled task (weekly, Mondays) that keeps the repository in order. It finds
+A scheduled task (weekly, Saturday mornings) that keeps the repository in order. It finds
 work and files issues. It changes no code and no docs.
 
 Run the passes in this order, each from its own file in this folder:

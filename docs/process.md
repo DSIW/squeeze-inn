@@ -60,7 +60,7 @@ These always wait for the owner. The pull request gets `needs-human`.
 
 ## Housekeeping
 
-One scheduled task, weekly on Mondays, keeps the repository in order. It finds
+One scheduled task, weekly on Saturday mornings (08:00 UTC), keeps the repository in order. It finds
 work and never changes code or docs: each run files at most two issues per pass
 (eight in all), labelled `idea` and `needs-triage`, after checking open issues
 and `.out-of-scope/` for duplicates. A quiet pass files nothing. Instructions:
