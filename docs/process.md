@@ -60,9 +60,9 @@ These always wait for the owner. The pull request gets `needs-human`.
 
 ## Housekeeping
 
-One scheduled task, weekly on Mondays, keeps the repository in order. It finds
+One scheduled task, weekly on Saturday mornings (08:00 UTC), keeps the repository in order. It finds
 work and never changes code or docs: each run files at most two issues per pass
-(eight in all), labelled `idea` and `needs-triage`, after checking open issues
+(six in all while the bug hunt is paused), labelled `idea` and `needs-triage`, after checking open issues
 and `.out-of-scope/` for duplicates. A quiet pass files nothing. Instructions:
 `docs/housekeeping/housekeeping.md`.
 
@@ -71,7 +71,7 @@ and `.out-of-scope/` for duplicates. A quiet pass files nothing. Instructions:
 | Architecture | file sizes, complexity, the engine/screen split, dead code |
 | Docs consistency | docs that contradict the code, the spec or each other |
 | Docs improvements | what a newcomer would miss; answered open questions |
-| Bug hunt | many more seeded random games than CI plays, with fresh seeds; each bug comes with its seed |
+| Bug hunt (paused) | many more seeded random games than CI plays, with fresh seeds; each bug comes with its seed |
 
 Split a pass into its own task if it needs a different schedule (the bug hunt is
 the likeliest). Later passes: balance check, spec drift, feature ideas.

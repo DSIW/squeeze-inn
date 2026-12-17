@@ -1,19 +1,20 @@
 # Housekeeping
 
-A scheduled task (weekly, Mondays) that keeps the repository in order. It finds
+A scheduled task (weekly, Saturday mornings) that keeps the repository in order. It finds
 work and files issues. It changes no code and no docs.
 
-Run the passes in this order, each from its own file in this folder:
+Run the active passes in this order, each from its own file in this folder:
 
 1. `architecture.md`
 2. `docs-consistency.md`
 3. `docs-improvements.md`
-4. `bug-hunt.md`
+
+Paused for now (do not run): `bug-hunt.md`.
 
 ## Rules for every pass
 
 - Read `CLAUDE.md`, `SCOPE.md` and `docs/process.md` first.
-- File at most **two** issues per pass, eight per run, with `gh issue create`.
+- File at most **two** issues per pass, six per run, with `gh issue create`.
   A quiet pass files nothing and says so. Prefer the findings that matter most.
 - Before filing, search open and closed issues and `.out-of-scope/`. Skip duplicates.
 - Every issue: a short title in plain words, the evidence (file and line, or the
