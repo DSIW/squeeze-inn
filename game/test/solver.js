@@ -7,7 +7,7 @@ function random(seed) {
 }
 
 // A few different legal ways to close the current room.
-function closings(c, state, rnd, tries = 30) {
+function closings(c, state, rnd, tries = 160, limit = 10) {
   const b = E.board(c);
   const neighbours = cell => Object.keys(E.SIDES).map(s => E.step(b, cell, s)).filter(n => n >= 0);
   const taken = new Set(state.rooms.flatMap(r => r.cells));
@@ -17,7 +17,7 @@ function closings(c, state, rnd, tries = 30) {
   const required = state.pieces.filter(p => p.room === state.room).flatMap(p => [...p.cells, ...p.clear]);
   const found = [];
   const seen = new Set();
-  for (let t = 0; t < tries && found.length < 4; t++) {
+  for (let t = 0; t < tries && found.length < limit; t++) {
     const cells = new Set([required[0]]);
     // Join every required square by a randomised shortest path.
     for (const target of required) {
@@ -31,8 +31,8 @@ function closings(c, state, rnd, tries = 30) {
       }
       for (let x = target; x !== null && x !== undefined; x = from.get(x)) cells.add(x);
     }
-    const extra = t % 3 === 0 ? 0 : 1 + Math.floor(rnd() * 3);
-    for (let i = 0; i < 20 && (cells.size < 4 + extra || (i < extra)); i++) {
+    const extra = t % 3 === 0 ? 0 : 1 + Math.floor(rnd() * 5);
+    for (let i = 0; i < 24 && (cells.size < 4 + extra || (i < extra)); i++) {
       const next = [...cells].flatMap(neighbours).filter(n => allowed.has(n) && !cells.has(n));
       if (next.length) cells.add(next[Math.floor(rnd() * next.length)]);
     }
@@ -126,4 +126,4 @@ function solve(c, { width = 80, seed = 1 } = {}) {
   return best;
 }
 
-module.exports = { solve, apply };
+module.exports = { solve, apply, closings, random };

@@ -44,6 +44,14 @@ Choosing between the two variants should matter through space and shape: flats
 are designed tight, so a bigger piece costs room needed later. Playtests check
 this.
 
+**A flat is no larger than its cards need.** Either every piece just fits, or
+nothing more can be added. Tests check it on the best game known for each
+challenge: at most three unused squares per room, and no skipped card that
+still fits. Free squares count as used. In a flat with walls, hallway that
+the walks from the front door to each room door do not need counts as unused.
+The check proves a tight game exists; it cannot prove that no looser one does,
+because the search for games is not exhaustive.
+
 ## Rules for version 1
 
 Kept from the prototype:
@@ -85,6 +93,7 @@ Changed:
 | M5 | Level introduction | Each new rule is shown once, with an example, and can be reopened |
 | M6 | Challenge list | Levels, completed, mastered and best score are visible |
 | M7 | Comfortable on a phone | Names are readable; all controls work by touch and are explained for touch |
+| M8 | Cards still to come are counted | The number of pieces left in this room and in later rooms is shown, never which pieces |
 
 ### Should
 
@@ -97,7 +106,7 @@ Changed:
 
 ## Status
 
-M1 to M6 and S4 (dragging) are built: explanations, highlights, preview, undo, level
+M1 to M6, M8 and S4 (dragging) are built: explanations, highlights, preview, undo, level
 introductions and the challenge list, with ten challenges. M7 (phone) still
 needs testing by hand.
 

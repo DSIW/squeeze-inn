@@ -210,6 +210,20 @@
       `<rect class="${c.ch === '#' ? 'piece' : 'clear'}" x="${c.x * 18 + 2}" y="${c.y * 18 + 2}" width="14" height="14"/>`).join('') + '</svg>';
   }
 
+  // How many cards are still to come, never which pieces they hold.
+  function toCome(g) {
+    const r = E.remaining(P, g);
+    const pieces = n => `${n} piece${n === 1 ? '' : 's'}`;
+    const later = r.later ? `${pieces(r.later)} in later rooms` : '';
+    if (g.status === 'finished') return '';
+    if (g.status === 'furnishing') {
+      if (!r.here && !r.later) return 'This is the last card.';
+      return `After this card: ${[r.here ? `${pieces(r.here)} here` : 'none here', later].filter(Boolean).join(', ')}.`;
+    }
+    if (g.status === 'door') return `Still to come: ${[`${pieces(r.here)} in the first room`, later].filter(Boolean).join(', ')}.`;
+    return r.later ? `Still to come: ${later}.` : 'No cards left.';
+  }
+
   const button = (act, text, extra = '') =>
     `<button data-act="${act}" ${extra}>${armed && armed.key === act ? 'Tap again to confirm' : text}</button>`;
 
@@ -251,6 +265,7 @@
     if (g.leftOut.length) help += ` Left out: ${g.leftOut.map(i => P.rooms[i].name).join(', ')}.`;
 
     $('heading').textContent = heading;
+    $('remaining').textContent = toCome(g);
     $('help').textContent = help;
     $('cards').innerHTML = cards;
     $('actions').innerHTML = actions;

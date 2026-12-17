@@ -10,10 +10,15 @@ Play: open `index.html` in a browser. No build step, no server.
 - `engine.js`: rules, no screen code
 - `challenges.js`: the ten challenges and the level introductions
 - `app.js`: screen and input
-- `test/`: rule tests. `solutions.json` holds a winning game per challenge.
+- `test/`: rule and play tests. `solutions.json` holds a winning game per challenge.
+  `play.test.js` replays them and plays seeded random games; the same seed is
+  always the same game. It also checks that every flat is tight.
 
-After changing a challenge, run `node game/test/find-solutions.js` from the
-repository root, check its `complete` and `master` scores, and run `npm test`.
+After changing a challenge, run `node game/test/find-solutions.js [width] [id...]`
+from the repository root. It prints the best score found, how many squares stay
+spare and whether a skipped card still fits. Set the `complete` and `master`
+scores (about 70% and 90% of the best), then run `npm test`. Delete a
+challenge's entry in `solutions.json` first if it should be searched afresh.
 
 ## Feedback
 

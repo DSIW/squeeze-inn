@@ -28,6 +28,7 @@
   button.primary, [data-act="place"]:enabled { background:var(--blue); border-color:var(--blue); color:#fff; }
   #cards button { touch-action:none; user-select:none; cursor:grab; }
   .row { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; align-items:center; }
+  #remaining { color:#3b5a85; }
   #message { min-height:1.5em; color:var(--bad); font-weight:600; }
   .cell { fill:#f7faff; stroke:var(--line); }
   .room { fill:#cfe0f7; }
@@ -77,6 +78,7 @@
     <aside>
       <section>
         <strong id="heading"></strong>
+        <div id="remaining"></div>
         <div class="row" id="cards"></div>
         <div class="row" id="actions"></div>
         <div id="message" role="status"></div>

@@ -66,6 +66,11 @@ value Room {
 ------------------------------------------------------------
 
 -- Hand-made and checked as solvable. Room and card order are fixed.
+-- A flat is no larger than its cards need: in the best game known for the
+-- challenge (one that completes every room) almost every square is used, and
+-- no skipped card's piece could still be added. Furniture squares and free
+-- squares count as used; in a flat with walls, hallway beyond the walks from
+-- the front door to each room door counts as spare.
 entity Challenge {
     title: String
     level: Integer                -- 1 to 5
@@ -76,6 +81,16 @@ entity Challenge {
     given_door: Edge?             -- the door of that room, if draws_walls is false
     complete_score: Integer
     master_score: Integer
+    spare_squares: Integer                -- unused flat squares, in the best game known
+    skipped_cards_that_still_fit: Integer -- skipped cards that could still be placed there
+
+    invariant FlatIsTight {
+        spare_squares <= config.spare_squares_per_room * rooms.count
+    }
+
+    invariant NothingMoreFits {
+        skipped_cards_that_still_fit = 0
+    }
 
     invariant MasteryIsHarder {
         master_score > complete_score
@@ -97,6 +112,8 @@ entity Attempt {
     built_rooms: Set<Room>
     rooms_left_out: Integer
     score: Integer when status = finished
+    cards_to_come_here: Integer           -- after the card on show, in this room
+    cards_to_come_later: Integer          -- in the rooms after this one
 
     transitions status {
         placing_front_door -> furnishing
@@ -133,6 +150,7 @@ config {
     minimum_room_squares: Integer = 4
     points_per_square: Integer = 1
     left_out_room_penalty: Integer = 3
+    spare_squares_per_room: Integer = 3
 }
 
 ------------------------------------------------------------
@@ -430,6 +448,8 @@ surface AttemptInPlay {
         attempt.placements
         attempt.built_rooms
         attempt.rooms_left_out
+        attempt.cards_to_come_here
+        attempt.cards_to_come_later
         attempt.score when attempt.status = finished
 
     provides:
@@ -444,6 +464,10 @@ surface AttemptInPlay {
 
     @guarantee OneCardAtATime
         -- Later cards stay hidden until the current one is placed or skipped.
+
+    @guarantee CardsToComeCounted
+        -- The player sees how many cards are still to come, in this room and
+        -- in later rooms, but not which furniture they hold.
 
     @guarantee EveryProblemExplained
         -- A refused move, an illegal room and an unreachable piece each say

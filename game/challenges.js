@@ -103,7 +103,7 @@
           [f('dining table', 'oo', '##', 'oo'), f('bar table', '###', 'ooo')],
           [f('herb shelf', '##', 'o.'), f('herb pot', '#')])] },
     { id: 'family-flat', level: 5, title: 'Family flat', walls: true,
-      outline: ['########..', '##########', '##########', '##########', '##########', '..########', '..########'],
+      outline: ['#########', '#########', '#########', '#########', '#########', '#########', '######...'],
       complete: 25, master: 32,
       rooms: [
         room('Living room',
@@ -122,8 +122,8 @@
           [f('dining table', 'oo', '##', 'oo'), f('bar table', '###', 'ooo')],
           [f('herb shelf', '##', 'o.'), f('herb pot', '#')])] },
     { id: 'corner-house', level: 5, title: 'Corner house', walls: true,
-      outline: ['...#######', '...#######', '##########', '##########', '##########', '#######...', '#######...'],
-      complete: 25, master: 32,
+      outline: ['...######', '...######', '#########', '#########', '#########', '######...', '######...'],
+      complete: 23, master: 30,
       rooms: [
         room('Workshop',
           [f('workbench', '###', 'ooo'), f('small bench', '##', 'oo')],
