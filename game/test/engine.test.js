@@ -159,7 +159,7 @@ test('there are two challenges for each of the five levels', () => {
 test('levels 1 and 2 are ready-made rooms; later levels draw walls', () => {
   for (const c of list) {
     assert.strictEqual(c.walls, c.level > 2, c.id);
-    const free = c.rooms.some(r => r.cards.flat().some(f => f.shape.join('').includes('o')));
+    const free = c.rooms.some(r => r.cards.flat().some(x => x.shape.join('').includes('o')));
     assert.strictEqual(free, c.level > 1, `${c.id}: free squares start at level 2`);
     assert.strictEqual(c.rooms.length, [1, 1, 1, 2, 3][c.level - 1], c.id);
   }
@@ -181,9 +181,9 @@ for (const c of list) {
 test('from level 2 on, everything but decoration needs access', () => {
   const decoration = ['plant', 'tall plant', 'plant corner', 'herb pot', 'globe', 'big rug chest',
     'cat bed', 'cat tree', 'speaker', 'offcuts'];
-  for (const c of list.filter(c => c.level > 1)) {
-    for (const f of c.rooms.flatMap(r => r.cards.flat())) {
-      assert.strictEqual(f.shape.join('').includes('o'), !decoration.includes(f.name), `${c.id}: ${f.name}`);
+  for (const c of list.filter(k => k.level > 1)) {
+    for (const x of c.rooms.flatMap(r => r.cards.flat())) {
+      assert.strictEqual(x.shape.join('').includes('o'), !decoration.includes(x.name), `${c.id}: ${x.name}`);
     }
   }
 });

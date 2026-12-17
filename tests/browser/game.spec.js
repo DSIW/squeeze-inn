@@ -138,7 +138,7 @@ test('a challenge with walls can be mastered on screen', async ({ page, hasTouch
 
 // The recorded game of every other challenge is played through the screen too;
 // the phone project already plays two of them, the screen is the same.
-for (const c of list.filter(c => !['box-room', 'two-rooms'].includes(c.id))) {
+for (const c of list.filter(k => !['box-room', 'two-rooms'].includes(k.id))) {
   test(`${c.id} can be mastered on screen`, async ({ page, hasTouch }) => {
     test.skip(hasTouch, 'the phone project plays two challenges');
     const errors = watchErrors(page);

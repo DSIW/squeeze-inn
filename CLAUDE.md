@@ -17,6 +17,7 @@ Requirements: `docs/prd.md`.
     npm ci
     npm test                    # rule tests
     npm run test:browser        # needs: npx playwright install chromium
+    npm run lint                # ESLint and file sizes (300 lines per source file)
     npm run check:spec          # needs the allium CLI, 3.6.1
 
 The game itself has no build step: open `game/index.html`.
@@ -24,7 +25,7 @@ The game itself has no build step: open `game/index.html`.
 ## Done means
 
 - A change in behaviour updates the spec in the same pull request.
-- All three checks pass. Never remove or weaken a test to get there.
+- All four checks pass (lint, rule tests, browser tests, spec). Never remove or weaken a test, or raise a size or lint limit, to get there.
 - For screen changes, look at the screenshots in `test-results/`.
 - The game keeps working when opened from disk: no build step, no modules.
 

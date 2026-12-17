@@ -11,7 +11,7 @@
   // Everything worth keeping: the open challenge, introductions already seen,
   // and per challenge the game in progress, attempt number and best score.
   let store = { current: null, seen: [], records: {} };
-  try { store = JSON.parse(localStorage.getItem(KEY)) || store; } catch (e) { /* start fresh */ }
+  try { store = JSON.parse(localStorage.getItem(KEY)) || store; } catch { /* start fresh */ }
 
   const S = {
     store,
@@ -26,7 +26,7 @@
   UI.S = S;
   UI.SIZE = 48;
   UI.$ = id => document.getElementById(id);
-  UI.save = () => { try { localStorage.setItem(KEY, JSON.stringify(S.store)); } catch (e) { /* play on without saving */ } };
+  UI.save = () => { try { localStorage.setItem(KEY, JSON.stringify(S.store)); } catch { /* play on without saving */ } };
   UI.clearFeedback = () => { S.error = null; S.armed = null; };
 
   // The current piece as turned, with the size and the square the engine aims by.

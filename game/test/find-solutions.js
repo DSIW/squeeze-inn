@@ -11,7 +11,7 @@ const width = Number(process.argv[2] || 80);
 const known = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
 
 const only = process.argv.slice(3);
-for (const c of list.filter(c => !only.length || only.includes(c.id))) {
+for (const c of list.filter(k => !only.length || only.includes(k.id))) {
   const started = Date.now();
   let best = null;
   for (const seed of [1, 2, 3]) {
