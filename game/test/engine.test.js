@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const E = require('../engine.js');
+const E = require('../engine/index.js');
 const puzzle = require('./fixture.js');
 
 const b = E.board(puzzle);

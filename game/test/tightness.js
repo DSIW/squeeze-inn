@@ -1,7 +1,7 @@
 // How tight a flat is, judged by a finished game: how many squares nobody uses
 // and whether a card that was skipped could still be placed. Used by the tests
 // and by find-solutions.js.
-const E = require('../engine.js');
+const E = require('../engine/index.js');
 
 const furnitureSquares = f => f.shape.join('').split('#').length - 1;
 

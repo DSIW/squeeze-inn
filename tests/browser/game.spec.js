@@ -1,7 +1,7 @@
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { test, expect } = require('@playwright/test');
-const E = require('../../game/engine.js');
+const E = require('../../game/engine/index.js');
 const { list } = require('../../game/challenges.js');
 const solutions = require('../../game/test/solutions.json');
 

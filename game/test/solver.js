@@ -1,6 +1,6 @@
 // Beam search for good games. Used to check that each challenge can be
 // completed and mastered; it need not find the very best score.
-const E = require('../engine.js');
+const E = require('../engine/index.js');
 
 function random(seed) {
   return () => (seed = (seed * 48271) % 2147483647) / 2147483647;

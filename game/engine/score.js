@@ -1,0 +1,23 @@
+// Scoring. No DOM.
+(function (root) {
+  'use strict';
+  const node = typeof module !== 'undefined';
+  const need = n => (node ? require('./' + n + '.js') : root.Engine);
+  const { unreachable } = need('reach');
+
+  const LEFT_OUT_PENALTY = 3;
+
+  // ---- score ----
+  function score(puzzle, state) {
+    const lost = new Set(unreachable(puzzle, state).map(u => u.piece));
+    const count = list => list.reduce((s, p) => s + p.cells.length, 0);
+    const squares = count(state.pieces.filter(p => !lost.has(p)));
+    const notReachable = count(state.pieces.filter(p => lost.has(p)));
+    const leftOut = state.leftOut.length;
+    return { squares, notReachable, leftOut, total: Math.max(0, squares - leftOut * LEFT_OUT_PENALTY) };
+  }
+
+  const api = { score };
+  if (node) module.exports = api;
+  else root.Engine = Object.assign(root.Engine || {}, api);
+})(this);
