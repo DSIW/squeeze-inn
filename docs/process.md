@@ -12,6 +12,25 @@ so the **pull request title** is the commit on `main` and CI checks it
 (`scripts/check-title.js`). Reference the issue in the body (`closes #12`).
 Commits on a branch should follow it too, but only the title is enforced.
 
+## Trunk-based development
+
+`main` is the trunk and is always releasable: every merge publishes to Pages.
+
+- **Short-lived branches.** One change per branch, from the current `main`,
+  merged within a day. Use `type/short-name` (`fix/door-undo`, `docs/process`).
+- **No stacking.** Do not build a pull request on another unmerged one. Split
+  the work so each piece can merge alone, or merge the first piece before
+  starting the next.
+- **Small pull requests.** If a change cannot merge in a day, cut it smaller.
+- **Unfinished work hides behind a flag**, never on a long-lived branch. A flag
+  is a `?lab=name` URL parameter read in one place (`game/ui/main.js`); no flag
+  exists yet, add the mechanism with the first feature that needs it. Remove the
+  flag when the feature is finished.
+- **No direct pushes to `main`.** The pull request is still the unit of CI and
+  review; trunk-based means small and fast, not unreviewed.
+- **Fix forward or revert.** A red `main` is fixed or reverted within the hour
+  (see Rollback).
+
 ## Principles
 
 - Everything that is cheap to undo runs without a person. A merge to `main` is
