@@ -178,6 +178,16 @@ for (const c of list) {
   });
 }
 
+test('from level 2 on, everything but decoration needs access', () => {
+  const decoration = ['plant', 'tall plant', 'plant corner', 'herb pot', 'globe', 'big rug chest',
+    'cat bed', 'cat tree', 'speaker', 'offcuts'];
+  for (const c of list.filter(c => c.level > 1)) {
+    for (const f of c.rooms.flatMap(r => r.cards.flat())) {
+      assert.strictEqual(f.shape.join('').includes('o'), !decoration.includes(f.name), `${c.id}: ${f.name}`);
+    }
+  }
+});
+
 test('a ready-made room can be undone after its last card, until it is finished', () => {
   const c = list[0];
   let s = E.newGame(c);

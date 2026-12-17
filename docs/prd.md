@@ -61,6 +61,8 @@ Changed:
 - **Only pieces that require free space need to be reachable,** such as a sofa
   or a bed: all their free squares must be reachable from the room's door.
   Pieces without free squares, such as plants, always score, even boxed in.
+  From level 2 on, everything you use has a free square. Only decoration and
+  clutter (plants, globe, cat things, speaker, offcuts) have none.
 - **An unreachable piece of that kind is allowed.** It turns grey, says why, and
   scores nothing. The mark is provisional until the room's walls are drawn.
 - **Walls must be valid,** with live feedback on what is wrong.
@@ -103,8 +105,8 @@ To check by playtesting:
 
 - Target scores come from a computer search, not from players: completing is 70%
   of the best game found, mastering 90%.
-- The two level 5 flats are not tight: the best game found places the larger
-  piece on every card.
+- The level 5 flats are not tight enough: in Family flat the best game found
+  places the larger piece on every card.
 
 ### Rules to review
 
