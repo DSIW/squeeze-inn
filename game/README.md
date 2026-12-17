@@ -9,7 +9,7 @@ Play: open `index.html` in a browser. No build step, no server.
 
 - `engine/`: rules, no screen code: `geometry` (grid), `state`, `placing`, `reach`, `walls`, `score`, `play` (actions); `index.js` joins them for Node
 - `challenges.js`: the ten challenges and the level introductions
-- `app.js`: screen and input
+- `ui/`: screen and input: `state` (screen state, preview), `feedback`, `board` and `panel` (drawing), `texts`, `gestures` (pointer state machine), `main` (wiring)
 - `test/`: rule and play tests. `solutions.json` holds a winning game per challenge.
   `play.test.js` replays them and plays seeded random games; the same seed is
   always the same game. It also checks that every flat is tight.
