@@ -10,8 +10,9 @@
 
   // Everything worth keeping: the open challenge, introductions already seen,
   // and per challenge the game in progress, attempt number and best score.
-  let store = { current: null, seen: [], records: {} };
-  try { store = JSON.parse(localStorage.getItem(KEY)) || store; } catch { /* start fresh */ }
+  let raw = null;
+  try { raw = JSON.parse(localStorage.getItem(KEY)); } catch { /* start fresh */ }
+  const store = E.restore(raw, window.CHALLENGES.list).store;
 
   const S = {
     store,

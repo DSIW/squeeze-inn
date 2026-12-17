@@ -53,7 +53,6 @@
   }
 
   // ---- moving between challenges ----
-  const fresh = challenge => ({ game: E.newGame(challenge), attempt: 1, best: null });
 
   function forget() {
     $('report-text').hidden = true;
@@ -71,7 +70,7 @@
     forget();
     if (S.P) {
       S.B = E.board(S.P);
-      S.saved = S.store.records[S.P.id] || (S.store.records[S.P.id] = fresh(S.P));
+      S.saved = S.store.records[S.P.id] || (S.store.records[S.P.id] = E.fresh(S.P));
       S.intro = !S.store.seen.includes(S.P.level);
       UI.resetSelection();
     }
