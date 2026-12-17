@@ -6,7 +6,7 @@ Requirements: `docs/prd.md`.
 ## Layout
 
 - `squeeze-inn.allium`: what the game does. The source of truth for behaviour.
-- `game/engine/`: rules, no DOM, one small file per topic. `game/app.js`: screen and input.
+- `game/engine/`: rules, no DOM, one small file per topic. `game/ui/`: the screen, one small file per job (state, feedback, board, texts, panel, gestures, main).
 - `game/challenges.js`: the challenges. After a change: `node game/test/find-solutions.js`.
 - `game/test/`: rule tests. `tests/browser/`: phone and desktop tests.
 - The repository is public: no secrets or personal data in files or commits.

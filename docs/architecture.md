@@ -7,7 +7,8 @@ Rule: add nothing until version 1 needs it.
 | # | Decision | Why | Revisit when |
 |---|---|---|---|
 | 1 | Static web page: HTML, CSS, plain JavaScript | No server to run; works on phone and desktop | A native app is wanted |
-| 2 | No framework, no build step, classic scripts | Opens straight from disk; nothing to upgrade | The screen code gets hard to follow (around 1,000 lines) |
+| 2 | No framework, no build step, classic scripts | Opens straight from disk; nothing to upgrade | A single file passes about 300 lines, or a build step is wanted |
+| 2b | The screen is split by job in `ui/`: state, feedback, drawing, texts, a pointer state machine (`gestures`: idle, pressed, holding, dragging) and `main` | Gestures are testable apart from the game; drawing has no event code | A framework is wanted |
 | 3 | Rules in `engine/` (small files per topic), no DOM; the screen only draws state and sends actions | Rules are testable; the screen can be redone | Never |
 | 4 | Game state is plain data | Saving and undo are trivial; a result can be shared | Never |
 | 5 | One SVG board, redrawn in full | Small board, simple code | Redraw is visibly slow |
