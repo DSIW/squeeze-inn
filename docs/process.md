@@ -1,6 +1,6 @@
 # Process
 
-How work moves from idea to release, who decides, and which loops run on their
+How work moves from idea to release, who decides, and what runs on their
 own. Issues are the tracker: labels follow `/triage`.
 
 ## Commits and titles
