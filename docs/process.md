@@ -77,6 +77,19 @@ These always wait for the owner. The pull request gets `needs-human`.
 - Moving an issue to `ready-for-agent`, and closing one as `wontfix`.
 - Playtest feedback: whether it is fun is not a check.
 
+## Who filed an issue
+
+All issues are filed through the owner's GitHub account, so the author does not
+tell them apart. Labels do:
+
+| Label | Filed by |
+|---|---|
+| `by: housekeeping` | the weekly housekeeping task (its body ends with the pass and date) |
+| `by: claude` | Claude in a session with the owner |
+| none of these | the owner, or anyone else |
+
+Agents add their label when they create an issue. Triage keeps it.
+
 ## Housekeeping
 
 One scheduled task, weekly on Saturday mornings (08:00 UTC), keeps the repository in order. It finds
