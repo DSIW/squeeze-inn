@@ -3,10 +3,13 @@
   "scripts": {
     "test": "node --test game/test/*.test.js",
     "test:browser": "playwright test",
+    "lint": "eslint . && node scripts/check-size.js",
     "check:spec": "node scripts/check-spec.js"
   },
   "private": true,
   "devDependencies": {
-    "@playwright/test": "1.66.0"
+    "@playwright/test": "1.66.0",
+    "eslint": "9.39.5",
+    "globals": "17.15.0"
   }
 }

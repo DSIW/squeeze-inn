@@ -28,6 +28,7 @@ jobs:
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
           rm "$file"
       - run: npm ci
+      - run: npm run lint
       - run: npm run check:spec
       - run: npm test
       - run: npx playwright install --with-deps chromium

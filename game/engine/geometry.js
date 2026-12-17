@@ -2,7 +2,6 @@
 (function (root) {
   'use strict';
   const node = typeof module !== 'undefined';
-  const need = n => (node ? require('./' + n + '.js') : root.Engine);
 
   const SIDES = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] };
 
