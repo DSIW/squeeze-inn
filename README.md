@@ -24,6 +24,7 @@ Open `game/index.html` in a browser. No build step, no server, works from disk.
 ## Develop
 
     npm ci
+    npm run lint                # ESLint and file sizes
     npm test                    # rule and play tests
     npm run test:browser        # needs: npx playwright install chromium
     npm run check:spec          # needs the allium CLI, 3.6.1
@@ -37,7 +38,7 @@ Open `game/index.html` in a browser. No build step, no server, works from disk.
 | `game/` | The game: `engine/` (rules), `ui/` (screen), `challenges.js`, tests; see `game/README.md` |
 | `tests/browser/` | Phone and desktop tests |
 
-CI runs all three checks on every pull request. Merging to `main` publishes the
+CI runs all four checks on every pull request. Merging to `main` publishes the
 game to GitHub Pages.
 
-See `CLAUDE.md` for the rules agents follow. Only the owner merges.
+See `CLAUDE.md` for the rules agents follow. Agents may merge their own pull request when the gate in `docs/process.md` is met; changes to scope, requirements, rule meaning, CI and releases wait for the owner.
