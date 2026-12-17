@@ -5,7 +5,7 @@
   const need = n => (node ? require('./' + n + '.js') : root.Engine);
   const { unreachable } = need('reach');
 
-  const LEFT_OUT_PENALTY = 3;
+  const { leftOutRoomPenalty: LEFT_OUT_PENALTY, pointsPerSquare } = need('config').CONFIG;
 
   // ---- score ----
   function score(puzzle, state) {
@@ -14,7 +14,7 @@
     const squares = count(state.pieces.filter(p => !lost.has(p)));
     const notReachable = count(state.pieces.filter(p => lost.has(p)));
     const leftOut = state.leftOut.length;
-    return { squares, notReachable, leftOut, total: Math.max(0, squares - leftOut * LEFT_OUT_PENALTY) };
+    return { squares, notReachable, leftOut, total: Math.max(0, squares * pointsPerSquare - leftOut * LEFT_OUT_PENALTY) };
   }
 
   const api = { score };
