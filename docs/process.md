@@ -22,7 +22,7 @@ Commits on a branch should follow it too, but only the title is enforced.
 
 ## Flow
 
-1. **Find.** A person or a discovery loop files an issue: `idea`, `needs-triage`.
+1. **Find.** A person or the housekeeping task files an issue: `idea`, `needs-triage`.
 2. **Triage.** `/triage` checks scope (`SCOPE.md`), duplicates and
    `.out-of-scope/`, and recommends a state. **Human gate:** the owner decides.
 3. **Brief.** `ready-for-agent` issues carry an agent brief: acceptance
@@ -58,19 +58,23 @@ These always wait for the owner. The pull request gets `needs-human`.
 - Moving an issue to `ready-for-agent`, and closing one as `wontfix`.
 - Playtest feedback: whether it is fun is not a check.
 
-## Loops
+## Housekeeping
 
-Loops find work; they never change code. Each run reads the repository, files at
-most five issues labelled `idea` and `needs-triage`, and first checks open issues
-and `.out-of-scope/` so it never files a duplicate. A run with nothing worth
-filing files nothing. Prompts: `docs/loops/`.
+One scheduled task, weekly on Mondays, keeps the repository in order. It finds
+work and never changes code or docs: each run files at most two issues per pass
+(eight in all), labelled `idea` and `needs-triage`, after checking open issues
+and `.out-of-scope/` for duplicates. A quiet pass files nothing. Instructions:
+`docs/housekeeping/housekeeping.md`.
 
-| Loop | Schedule | Looks at |
-|---|---|---|
-| Architecture review | weekly | file sizes, complexity, dead code, the engine/screen split, docs that no longer match |
-| Bug hunt | weekly | many more seeded random games than CI plays, fresh seeds each run, rule invariants; each bug comes with the failing seed |
+| Pass | Looks at |
+|---|---|
+| Architecture | file sizes, complexity, the engine/screen split, dead code |
+| Docs consistency | docs that contradict the code, the spec or each other |
+| Docs improvements | what a newcomer would miss; answered open questions |
+| Bug hunt | many more seeded random games than CI plays, with fresh seeds; each bug comes with its seed |
 
-Later, once the first two prove useful: balance check, spec drift, feature ideas.
+Split a pass into its own task if it needs a different schedule (the bug hunt is
+the likeliest). Later passes: balance check, spec drift, feature ideas.
 
 ## Confidence
 
