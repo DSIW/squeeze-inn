@@ -47,3 +47,25 @@ test('the list, an introduction and a game screen are accessible', async ({ page
   await page.getByRole('button', { name: /got it/i }).click();
   await accessible(page, 'game');
 });
+
+// What older versions, other tabs or a bad edit may have left in the browser.
+const damaged = {
+  'not json at all': '{oops',
+  'a number': '42',
+  'a list': '[1, 2]',
+  'unknown challenge and odd values': JSON.stringify({ current: 'gone', seen: ['x'], records: { gone: {}, 'box-room': 'x' } }),
+  'a record without a game': JSON.stringify({ current: 'box-room', seen: [1], records: { 'box-room': { attempt: 1, best: null } } }),
+  'a game in an impossible state': JSON.stringify({ current: 'box-room', seen: [1], records: { 'box-room': { game: { status: 'flying' }, attempt: 1, best: null } } }),
+};
+
+for (const [name, value] of Object.entries(damaged)) {
+  test(`damaged saved data (${name}) starts over without errors`, async ({ page }) => {
+    const problems = watch(page);
+    await page.addInitScript(v => localStorage.setItem('squeeze-inn:v3', v), value);
+    await page.goto(PAGE);
+    const back = page.getByRole('button', { name: 'All challenges' });
+    if (await back.isVisible()) await back.click();
+    await expect(page.locator('#levels .challenge')).toHaveCount(10);
+    expect(problems).toEqual([]);
+  });
+}
