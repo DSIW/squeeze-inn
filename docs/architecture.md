@@ -29,6 +29,7 @@ The first prototype was not rewritten: the split between rules and screen is
 what a product needs. It now lives in `game/` and is held to product standards:
 every change has tests and matches the spec.
 
-Still missing for version 1: challenges and levels, rule introductions, the
-challenge list and target scores. If playtests show the core loop is not fun,
-change the rules, not the architecture.
+Challenges, levels, rule introductions, the challenge list and target scores
+are built. What is left for version 1 is in `docs/prd.md` (Status) and the open
+issues: playtests with real people and a tighter level 5. If playtests show the
+core loop is not fun, change the rules, not the architecture.
