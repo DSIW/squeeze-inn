@@ -3,6 +3,7 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { test, expect } = require('@playwright/test');
 const AxeBuilder = require('@axe-core/playwright').default;
+const { list } = require('../../game/challenges.js');
 
 // No web server: the game must work when opened from disk.
 const PAGE = pathToFileURL(path.join(__dirname, '../../game/index.html')).href;
@@ -69,3 +70,14 @@ for (const [name, value] of Object.entries(damaged)) {
     expect(problems).toEqual([]);
   });
 }
+
+test('furniture symbols: every piece has a symbol that exists', async ({ page }) => {
+  await page.goto(PAGE);
+  const names = [...new Set(list.flatMap(c => c.rooms.flatMap(r => r.cards.flat().map(p => p.name))))];
+  const result = await page.evaluate(n => ({
+    broken: n.filter(x => window.UI.glyphOf(x) && typeof window.UI.glyphs[window.UI.glyphOf(x)] !== 'string'),
+    without: n.filter(x => !window.UI.glyphOf(x)),
+  }), names);
+  expect(result.broken).toEqual([]);
+  expect(result.without).toEqual([]);
+});
