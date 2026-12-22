@@ -114,11 +114,13 @@ What gives enough confidence to merge without a person:
 
 | Covered today | Not yet covered |
 |---|---|
-| Rules: unit tests, ten recorded winning games, seeded random games, invariants, undo | Mutation testing (#20) |
-| Challenges: solvable, tight, targets from a solver | Saved games from older versions (#14) |
-| Screen: ten games played on desktop, two on phone; gestures; refusals | Spec constants against code (#15) |
-| Page: clean load, from disk, accessibility | One data test for all challenges (#16) |
-| Spec: `allium check` | Coverage threshold for the engine (#23) |
+| Rules: unit tests, ten recorded winning games, seeded random games, invariants, undo | Mutation testing (#20, #38) |
+| Rules: every engine file has at least 90% of lines, branches and functions covered (`npm run test:coverage`) | Property-based and fuzz tests (#40) |
+| Challenges: solvable, tight, targets from a solver; one data test for all of them | Performance guard (#19) |
+| Saved games: damaged or old data starts over; spec constants match the code | |
+| Screen: ten games played on desktop, two on phone; gestures; refusals | |
+| Page: clean load, from disk, accessibility | |
+| Spec: `allium check` | |
 
 The "not yet covered" column is the backlog that matters most. Work from it
 before widening what agents may merge.

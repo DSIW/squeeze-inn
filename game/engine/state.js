@@ -2,6 +2,7 @@
 (function (root) {
   'use strict';
   const node = typeof module !== 'undefined';
+  /* node:coverage ignore next */
   const need = n => (node ? require('./' + n + '.js') : root.Engine);
   const { board } = need('geometry');
 
@@ -27,6 +28,7 @@
   }
 
   const api = { newGame, builtCells, furnitureCells, piecesOfRoom, variant };
+  /* node:coverage ignore next 2 */
   if (node) module.exports = api;
   else root.Engine = Object.assign(root.Engine || {}, api);
 })(this);

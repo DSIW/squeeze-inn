@@ -11,6 +11,7 @@
       spareSquaresPerRoom: 3,
     }),
   };
+  /* node:coverage ignore next 2 */
   if (node) module.exports = api;
   else root.Engine = Object.assign(root.Engine || {}, api);
 })(this);
