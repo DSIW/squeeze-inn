@@ -17,6 +17,17 @@
       `<rect class="${c.ch === '#' ? 'piece' : 'clear'}" x="${c.x * step + inset}" y="${c.y * step + inset}" width="${size}" height="${size}"/>`).join('') + '</svg>';
   };
 
+  // A card shows the same plan-view drawing as the board, with its free squares dashed.
+  const cardSvg = (item, turned, step) => {
+    const cells = E.orient(item.shape, turned);
+    const w = Math.max(...cells.map(c => c.x)) + 1, h = Math.max(...cells.map(c => c.y)) + 1;
+    const solid = cells.filter(c => c.ch === '#').map(c => c.y * w + c.x);
+    const free = cells.filter(c => c.ch !== '#').map(c =>
+      `<rect class="clear" x="${c.x * UI.SIZE + 8}" y="${c.y * UI.SIZE + 8}" width="${UI.SIZE - 16}" height="${UI.SIZE - 16}"/>`).join('');
+    return `<svg width="${w * step}" height="${h * step}" viewBox="0 0 ${w * UI.SIZE} ${h * UI.SIZE}" aria-hidden="true">${free}`
+      + `${UI.drawPiece({ name: item.name, cells: solid }, w, false).replace(/ role="img" aria-label="[^"]*"/, '').replace(/<title>[^<]*<\/title>/, '')}</svg>`;
+  };
+
   UI.exampleSvg = rows => thumbnailSvg(rows, 0, 28, 3, 22);
 
   UI.drawPanel = function (view) {
@@ -27,7 +38,7 @@
     if (g.status === 'furnishing') {
       cards = [0, 1].map(i => {
         const item = E.variant(P, g, i);
-        return `<button data-variant="${i}" aria-pressed="${i === variant}">${thumbnailSvg(item.shape, turns[i], 18, 2, 14)}<br>${item.name}</button>`;
+        return `<button data-variant="${i}" aria-pressed="${i === variant}">${cardSvg(item, turns[i], 22)}<br>${item.name}</button>`;
       }).join('');
       const shown = spot && UI.preview();
       actions = button('place', 'Place', shown && !shown.problems.length ? '' : 'disabled')
