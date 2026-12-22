@@ -71,13 +71,9 @@ for (const [name, value] of Object.entries(damaged)) {
   });
 }
 
-test('furniture symbols: every piece has a symbol that exists', async ({ page }) => {
+test('furniture symbols: every piece has a drawing', async ({ page }) => {
   await page.goto(PAGE);
   const names = [...new Set(list.flatMap(c => c.rooms.flatMap(r => r.cards.flat().map(p => p.name))))];
-  const result = await page.evaluate(n => ({
-    broken: n.filter(x => window.UI.glyphOf(x) && typeof window.UI.glyphs[window.UI.glyphOf(x)] !== 'string'),
-    without: n.filter(x => !window.UI.glyphOf(x)),
-  }), names);
-  expect(result.broken).toEqual([]);
-  expect(result.without).toEqual([]);
+  const without = await page.evaluate(n => n.filter(x => !window.UI.drawings[window.UI.kindOf(x)]), names);
+  expect(without).toEqual([]);
 });

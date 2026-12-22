@@ -33,11 +33,15 @@
   .cell { fill:#f7faff; stroke:var(--line); }
   .room { fill:#cfe0f7; }
   .selected { fill:#9fc3ee; }
-  .piece { fill:var(--blue); }
-  .piece.dead { fill:#9aa3ae; }
   .clear { fill:none; stroke:var(--blue); stroke-dasharray:4 4; stroke-width:2; }
   .clear.dead { stroke:#9aa3ae; }
-  .piece-edge { stroke:#f7faff; stroke-width:5; stroke-linecap:round; }
+  .furniture { --fill:#f7faff; --ink:#10264a; --fine:#4f76ad; --water:#bcd7f5; --green:#7bd18a; --wood:#f5a53a; }
+  .furniture.dead { --fill:#e4e8ee; --ink:#7d8794; --fine:#9aa3ae; --water:#d3d9e1; --green:#c3cbd4; --wood:#b4bcc6; }
+  .furniture .o { fill:var(--fill); stroke:var(--ink); stroke-width:2.2; stroke-linejoin:round; }
+  .furniture .f { fill:none; stroke:var(--fine); stroke-width:1.3; stroke-linecap:round; }
+  .furniture .w { fill:var(--water); stroke:var(--fine); stroke-width:1.3; }
+  .furniture .g { fill:var(--green); stroke:var(--ink); stroke-width:1.1; stroke-linejoin:round; }
+  .furniture .k { fill:var(--wood); stroke:var(--ink); stroke-width:1.2; }
   .reserved { fill:none; stroke:var(--accent); stroke-width:2; stroke-dasharray:3 5; }
   #board.holding [class^="ghost"] { animation:hold .5s linear forwards; }
   @keyframes hold { to { opacity:1; } }
@@ -50,7 +54,6 @@
   .edge { stroke:var(--accent); stroke-width:10; opacity:.8; cursor:pointer; }
   .edge.warn { stroke-dasharray:6 6; }
   .edge:hover { opacity:1; }
-  .icon { fill:none; stroke:#fff; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
   text { font:600 13px system-ui, sans-serif; fill:#fff; stroke:var(--ink); stroke-width:3; paint-order:stroke; pointer-events:none; }
   text.room-name { fill:var(--ink); stroke:#f7faff; }
   [data-cell] { cursor:pointer; }
@@ -107,7 +110,8 @@
 <script src="challenges.js"></script>
 <script src="ui/state.js"></script>
 <script src="ui/feedback.js"></script>
-<script src="ui/icons.js"></script>
+<script src="ui/furniture.js"></script>
+<script src="ui/footprint.js"></script>
 <script src="ui/board.js"></script>
 <script src="ui/texts.js"></script>
 <script src="ui/panel.js"></script>
