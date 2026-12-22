@@ -52,9 +52,8 @@
     });
     g.pieces.forEach(p => {
       const [x, y] = xy(p.cells[Math.floor(p.cells.length / 2)]);
-      out += UI.icon(p.name, x + (SIZE - 30) / 2, y + (SIZE - 30) / 2 + 4, 30);
+      out += UI.icon(p.name, x + (SIZE - 34) / 2, y + (SIZE - 34) / 2, 34);
     });
-    g.pieces.forEach(p => { out += label(p.cells[0], p.name, 'name'); });
     if (P.walls) g.rooms.forEach(r => {
       const free = r.cells.find(c => !g.pieces.some(p => p.cells.includes(c)));
       if (free !== undefined) out += label(free, P.rooms[r.room].name, 'room-name');

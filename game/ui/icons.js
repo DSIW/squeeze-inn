@@ -1,5 +1,5 @@
 // Own simple furniture symbols, drawn as strokes on a 24 x 24 grid.
-// Pieces without a symbol keep just their name.
+// The name shows on the cards, and as a tooltip and screen reader name on the board.
 (function () {
   'use strict';
   const UI = window.UI;
@@ -28,6 +28,15 @@
     chest: 'M3 9h18v11H3z M3 9a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3 M12 13v3',
     stand: 'M12 3v18 M8 21h8 M8 7l4 2 4-2 M9 12l3 2 3-2',
     easel: 'M12 3v3 M6 6h12v9H6z M8 21l4-6 4 6',
+    telescope: 'M4 15l12-7 2 4-12 7z M12 14l-3 7 M12 14l3 7',
+    horse: 'M6 11h9l3-4 M18 7l2 2 M7 11v3 M14 11v3 M8 14h6 M3 19c4 3 14 3 18 0',
+    screen: 'M3 5h18v11H3z M8 20h8 M12 16v4',
+    bench: 'M3 8h18v6H3z M5 14v5 M19 14v5 M11 8v6',
+    lathe: 'M3 18h18 M5 18V9h5v9 M10 13h8 M18 11v4',
+    saw: 'M4 7h4v5H4z M8 8h13l-3 6H8z M10 14l1 2 M13 14l1 2 M16 14l1 2',
+    logs: 'M6 17a3 3 0 1 0 .01 0 M15 17a3 3 0 1 0 .01 0 M10.5 10a3 3 0 1 0 .01 0',
+    drums: 'M5 11h14v7H5z M5 11a7 2 0 0 1 14 0 M9 14v3 M15 14v3 M3 5l5 4 M21 5l-5 4',
+    cello: 'M12 2v7 M9 9c-1 2 0 3 1 3-3 2-3 9 2 9s5-7 2-9c1 0 2-1 1-3z',
   };
 
   const KIND = {
@@ -54,6 +63,15 @@
     chest: ['crate', 'trunk', 'big rug chest', 'tool box'],
     stand: ['coat stand', 'towel rack'],
     easel: ['easel'],
+    telescope: ['telescope'],
+    horse: ['rocking horse'],
+    screen: ['big screen'],
+    bench: ['TV bench'],
+    lathe: ['lathe'],
+    saw: ['saw'],
+    logs: ['wood pile', 'offcuts'],
+    drums: ['drum kit'],
+    cello: ['cello'],
   };
 
   const BY_NAME = {};
@@ -67,7 +85,7 @@
     const kind = BY_NAME[name];
     if (!kind) return '';
     const scale = size / 24;
-    return `<g class="icon" aria-hidden="true" pointer-events="none" transform="translate(${x} ${y}) scale(${scale})">`
-      + `<path d="${GLYPH[kind]}"/></g>`;
+    return `<g class="icon" role="img" aria-label="${name}" pointer-events="none" transform="translate(${x} ${y}) scale(${scale})">`
+      + `<title>${name}</title><path d="${GLYPH[kind]}"/></g>`;
   };
 })();

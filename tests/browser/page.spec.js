@@ -71,7 +71,7 @@ for (const [name, value] of Object.entries(damaged)) {
   });
 }
 
-test('furniture symbols: every symbol exists, and most pieces have one', async ({ page }) => {
+test('furniture symbols: every piece has a symbol that exists', async ({ page }) => {
   await page.goto(PAGE);
   const names = [...new Set(list.flatMap(c => c.rooms.flatMap(r => r.cards.flat().map(p => p.name))))];
   const result = await page.evaluate(n => ({
@@ -79,5 +79,5 @@ test('furniture symbols: every symbol exists, and most pieces have one', async (
     without: n.filter(x => !window.UI.glyphOf(x)),
   }), names);
   expect(result.broken).toEqual([]);
-  expect(result.without.length / names.length).toBeLessThan(0.15);
+  expect(result.without).toEqual([]);
 });
