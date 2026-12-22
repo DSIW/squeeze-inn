@@ -56,6 +56,7 @@
   const minus = (a, ...others) => new Set([...a].filter(c => !others.some(o => o.has(c))));
 
   const api = { SIDES, orient, board, step, neighbours, flood, minus };
+  /* node:coverage ignore next 2 */
   if (node) module.exports = api;
   else root.Engine = Object.assign(root.Engine || {}, api);
 })(this);

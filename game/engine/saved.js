@@ -3,6 +3,7 @@
 (function (root) {
   'use strict';
   const node = typeof module !== 'undefined';
+  /* node:coverage ignore next */
   const need = n => (node ? require('./' + n + '.js') : root.Engine);
   const { newGame } = need('state');
 
@@ -59,6 +60,7 @@
   const fresh = challenge => ({ game: newGame(challenge), attempt: 1, best: null });
 
   const api = { restore, validGame, fresh };
+  /* node:coverage ignore next 2 */
   if (node) module.exports = api;
   else root.Engine = Object.assign(root.Engine || {}, api);
 })(this);

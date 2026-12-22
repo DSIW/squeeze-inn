@@ -4,7 +4,8 @@
     "test": "node --test game/test/*.test.js",
     "test:browser": "playwright test",
     "lint": "eslint . && node scripts/check-size.js",
-    "check:spec": "node scripts/check-spec.js"
+    "check:spec": "node scripts/check-spec.js",
+    "test:coverage": "node scripts/check-coverage.js"
   },
   "private": true,
   "devDependencies": {
