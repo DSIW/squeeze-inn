@@ -71,13 +71,22 @@ for (const [name, value] of Object.entries(damaged)) {
   });
 }
 
-test('furniture symbols: every piece has a symbol that exists', async ({ page }) => {
+test('furniture symbols: every piece has a drawing', async ({ page }) => {
   await page.goto(PAGE);
   const names = [...new Set(list.flatMap(c => c.rooms.flatMap(r => r.cards.flat().map(p => p.name))))];
-  const result = await page.evaluate(n => ({
-    broken: n.filter(x => window.UI.glyphOf(x) && typeof window.UI.glyphs[window.UI.glyphOf(x)] !== 'string'),
-    without: n.filter(x => !window.UI.glyphOf(x)),
-  }), names);
-  expect(result.broken).toEqual([]);
-  expect(result.without).toEqual([]);
+  const without = await page.evaluate(n => n.filter(x => !window.UI.drawings[window.UI.kindOf(x)]), names);
+  expect(without).toEqual([]);
+});
+
+test('furniture symbols: pieces that are not a rectangle get one whole drawing', async ({ page }) => {
+  await page.goto(PAGE);
+  const pieces = list.flatMap(c => c.rooms.flatMap(r => r.cards.flat()));
+  const missing = await page.evaluate(ps => ps.filter(p => {
+    const cells = [];
+    p.shape.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '#') cells.push(y * 8 + x); }));
+    const cols = cells.map(c => c % 8), rows = cells.map(c => Math.floor(c / 8));
+    const w = Math.max(...cols) - Math.min(...cols) + 1, h = Math.max(...rows) - Math.min(...rows) + 1;
+    return w * h !== cells.length && !window.UI.drawCorner(window.UI.kindOf(p.name), cells, 8);
+  }).map(p => p.name), pieces);
+  expect(missing).toEqual([]);
 });

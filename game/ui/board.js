@@ -44,16 +44,8 @@
     if (g.frontDoor) out += rect(g.frontDoor.cell, 'reserved', 6);
 
     const lost = new Set(view.lost.map(u => u.piece));
-    g.pieces.forEach(p => {
-      const dead = lost.has(p) ? ' dead' : '';
-      out += p.clear.map(c => rect(c, 'clear' + dead, 8)).join('');
-      out += p.cells.map(c => rect(c, 'piece' + dead, 0)).join('');
-      out += outline(p.cells, 'piece-edge');
-    });
-    g.pieces.forEach(p => {
-      const [x, y] = xy(p.cells[Math.floor(p.cells.length / 2)]);
-      out += UI.icon(p.name, x + (SIZE - 34) / 2, y + (SIZE - 34) / 2, 34);
-    });
+    g.pieces.forEach(p => { out += p.clear.map(c => rect(c, 'clear' + (lost.has(p) ? ' dead' : ''), 8)).join(''); });
+    g.pieces.forEach(p => { out += UI.drawPiece(p, B.width, lost.has(p)); });
     if (P.walls) g.rooms.forEach(r => {
       const free = r.cells.find(c => !g.pieces.some(p => p.cells.includes(c)));
       if (free !== undefined) out += label(free, P.rooms[r.room].name, 'room-name');
