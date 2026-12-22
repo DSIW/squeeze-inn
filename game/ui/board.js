@@ -51,7 +51,8 @@
       if (free !== undefined) out += label(free, P.rooms[r.room].name, 'room-name');
     });
     if (view.ghost) {
-      out += view.ghost.cells.map(c => rect(c, view.ghostClass, 3)).join('');
+      out += view.ghost.cells.map(c => rect(c, view.ghostClass + ' tint', 3)).join('');
+      out += `<g class="ghost-art">${UI.drawPiece(view.ghost, B.width, false)}</g>`;
       out += view.ghost.clear.map(c => rect(c, view.ghostClass, 16)).join('');
     }
     view.marks.forEach(c => { out += rect(c, 'problem', 2); });
