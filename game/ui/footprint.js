@@ -1,5 +1,5 @@
-// Fits a plan-view drawing to the squares a piece covers. Pieces that are not a
-// rectangle are cut into rectangles; tall rectangles are drawn turned.
+// Fits a plan-view drawing to the squares a piece covers. Tall rectangles are drawn
+// turned. Pieces that are not a rectangle use corners.js, or are cut into rectangles.
 (function () {
   'use strict';
   const UI = window.UI;
@@ -71,7 +71,8 @@
   // The symbol of one piece on a board that is `width` squares wide.
   UI.drawPiece = function (piece, width, dead) {
     const kind = BY_NAME[piece.name];
+    const whole = UI.drawCorner(kind, piece.cells, width);
     return `<g class="furniture${dead ? ' dead' : ''}" role="img" aria-label="${piece.name}" pointer-events="none">`
-      + `<title>${piece.name}</title>${rectangles(piece.cells, width).map(r => drawRect(kind, r)).join('')}</g>`;
+      + `<title>${piece.name}</title>${whole || rectangles(piece.cells, width).map(r => drawRect(kind, r)).join('')}</g>`;
   };
 })();

@@ -77,3 +77,15 @@ test('furniture symbols: every piece has a drawing', async ({ page }) => {
   const without = await page.evaluate(n => n.filter(x => !window.UI.drawings[window.UI.kindOf(x)]), names);
   expect(without).toEqual([]);
 });
+
+test('furniture symbols: pieces that are not a rectangle get one whole drawing', async ({ page }) => {
+  await page.goto(PAGE);
+  const pieces = list.flatMap(c => c.rooms.flatMap(r => r.cards.flat()));
+  const missing = await page.evaluate(ps => ps.filter(p => {
+    const cells = [];
+    p.shape.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '#') cells.push(y * 8 + x); }));
+    const w = Math.max(...cells.map(c => c % 8)) + 1, h = Math.max(...cells.map(c => Math.floor(c / 8))) + 1;
+    return w * h !== cells.length && !window.UI.drawCorner(window.UI.kindOf(p.name), cells, 8);
+  }).map(p => p.name), pieces);
+  expect(missing).toEqual([]);
+});
