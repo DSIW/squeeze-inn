@@ -114,13 +114,19 @@ What gives enough confidence to merge without a person:
 
 | Covered today | Not yet covered |
 |---|---|
-| Rules: unit tests, ten recorded winning games, seeded random games, invariants, undo | Mutation testing (#20, #38) |
+| Rules: unit tests, ten recorded winning games, seeded random games, invariants, undo | Mutation testing: first run caught 81.6%, 155 of 844 mutants survive; getting to zero unexplained survivors is #38 |
 | Rules: every engine file has at least 90% of lines, branches and functions covered (`npm run test:coverage`) | Property-based and fuzz tests (#40) |
 | Challenges: solvable, tight, targets from a solver; one data test for all of them | Performance guard (#19) |
 | Saved games: damaged or old data starts over; spec constants match the code | |
 | Screen: ten games played on desktop, two on phone; gestures; refusals | |
 | Page: clean load, from disk, accessibility | |
 | Spec: `allium check` | |
+
+The mutation run (`.github/workflows/mutation.yml`, `npm run test:mutation`) takes about an hour in full
+(55 minutes on the first run). So the weekly run reuses the previous result and only re-tests what changed,
+and a pull request that changes engine files tests only those files (a small file takes a minute or two, the
+largest about a quarter of an hour). It is not one of the quick checks. For now it reports the survivors and
+does not fail; it will once they are fixed or explained.
 
 The "not yet covered" column is the backlog that matters most. Work from it
 before widening what agents may merge.
