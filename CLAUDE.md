@@ -17,7 +17,7 @@ Requirements: `docs/prd.md`.
     npm ci
     npm test                    # rule tests
     npm run test:coverage       # rule tests, at least 90% of each engine file covered
-    npm run test:mutation       # StrykerJS on the engine; about an hour, runs weekly in CI
+    npm run test:mutation       # StrykerJS on the engine; about an hour in full; CI runs it weekly and on engine changes
     npm run test:browser        # needs: npx playwright install chromium
     npm run lint                # ESLint and file sizes (300 lines per source file)
     npm run check:spec          # needs the allium CLI, 3.6.1

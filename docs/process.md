@@ -122,9 +122,11 @@ What gives enough confidence to merge without a person:
 | Page: clean load, from disk, accessibility | |
 | Spec: `allium check` | |
 
-The weekly mutation run (`.github/workflows/mutation.yml`, `npm run test:mutation`) takes about an hour
-(55 minutes on the first run), so it is not part of the checks on a pull request. For now it reports the
-survivors and does not fail; it will once they are fixed or explained.
+The mutation run (`.github/workflows/mutation.yml`, `npm run test:mutation`) takes about an hour in full
+(55 minutes on the first run). So the weekly run reuses the previous result and only re-tests what changed,
+and a pull request that changes engine files tests only those files (a small file takes a minute or two, the
+largest about a quarter of an hour). It is not one of the quick checks. For now it reports the survivors and
+does not fail; it will once they are fixed or explained.
 
 The "not yet covered" column is the backlog that matters most. Work from it
 before widening what agents may merge.

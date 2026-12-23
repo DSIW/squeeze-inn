@@ -27,7 +27,7 @@ Open `game/index.html` in a browser. No build step, no server, works from disk.
     npm run lint                # ESLint and file sizes
     npm test                    # rule and play tests
     npm run test:coverage       # the same, and at least 90% of each engine file covered
-    npm run test:mutation       # StrykerJS on the engine; about an hour, runs weekly in CI
+    npm run test:mutation       # StrykerJS on the engine; about an hour in full; CI runs it weekly and on engine changes
     npm run test:browser        # needs: npx playwright install chromium
     npm run check:spec          # needs the allium CLI, 3.6.1
 
