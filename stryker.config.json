@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "mutate": ["game/engine/*.js", "!game/engine/index.js"],
+  "testRunner": "command",
+  "commandRunner": { "command": "node scripts/test-fast-first.js" },
+  "coverageAnalysis": "off",
+  "reporters": ["clear-text", "json"],
+  "jsonReporter": { "fileName": "reports/mutation/mutation.json" },
+  "timeoutMS": 20000,
+  "concurrency": 2,
+  "ignorePatterns": ["node_modules", "test-results", "reports", ".stryker-tmp", "tests", "docs"]
+}

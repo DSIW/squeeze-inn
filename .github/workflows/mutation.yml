@@ -1,0 +1,33 @@
+# Weekly mutation run of the engine (#38). Takes about an hour, so it is not
+# part of the checks on every pull request. For now it only reports the
+# surviving mutants; it does not fail on them yet.
+name: Mutation
+on:
+  schedule:
+    - cron: '0 3 * * 6'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mutation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:mutation
+      - name: Summary
+        if: always()
+        run: |
+          if [ -f reports/mutation/mutation.json ]; then
+            node scripts/mutation-summary.js >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mutation-report
+          path: reports/mutation/mutation.json

@@ -5,12 +5,14 @@
     "test:browser": "playwright test",
     "lint": "eslint . && node scripts/check-size.js",
     "check:spec": "node scripts/check-spec.js",
-    "test:coverage": "node scripts/check-coverage.js"
+    "test:coverage": "node scripts/check-coverage.js",
+    "test:mutation": "stryker run"
   },
   "private": true,
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.66.0",
+    "@stryker-mutator/core": "10.2.0",
     "eslint": "9.39.5",
     "globals": "17.15.0"
   }
