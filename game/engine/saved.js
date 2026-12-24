@@ -8,7 +8,6 @@
   const { newGame } = need('state');
 
   const STATUSES = ['door', 'furnishing', 'review', 'closing', 'finished'];
-  const isNumber = v => typeof v === 'number' && Number.isFinite(v);
   const isList = v => Array.isArray(v);
   const isObject = v => v !== null && typeof v === 'object' && !isList(v);
 
@@ -36,7 +35,7 @@
   function validRecord(record, challenge) {
     return isObject(record) && validGame(record.game, challenge)
       && Number.isInteger(record.attempt) && record.attempt >= 1
-      && (record.best === null || isNumber(record.best));
+      && (record.best === null || Number.isFinite(record.best));
   }
 
   // raw: whatever was parsed from storage (or anything at all). challenges: the list.
@@ -46,7 +45,7 @@
     const dropped = [];
     if (!isObject(raw)) return { store, dropped };
     const known = new Map(challenges.map(c => [c.id, c]));
-    if (typeof raw.current === 'string' && known.has(raw.current)) store.current = raw.current;
+    if (known.has(raw.current)) store.current = raw.current;
     if (isList(raw.seen)) store.seen = raw.seen.filter(Number.isInteger);
     const records = isObject(raw.records) ? raw.records : {};
     for (const [id, record] of Object.entries(records)) {
