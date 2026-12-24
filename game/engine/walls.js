@@ -16,7 +16,7 @@
     const b = board(puzzle);
     const cells = new Set(cellList);
     const problems = [];
-    const report = (message, list = []) => { if (message) problems.push({ message, cells: list }); };
+    const report = (message, list = []) => { problems.push({ message, cells: list }); };
     const list = [...cells];
     const built = builtCells(state);
     const front = state.frontDoor.cell;
@@ -29,10 +29,9 @@
       const missing = [...p.cells, ...p.clear].filter(c => !cells.has(c));
       if (missing.length) report(`Include the whole ${p.name} and its free space in the room.`, missing);
     }
-    if (list.length) {
-      const apart = minus(cells, flood(b, list[0], cells));
-      if (apart.size) report('A room must be one connected area.', [...apart]);
-    }
+    // (With no squares marked there is nothing apart; the minimum above has already reported it.)
+    const apart = minus(cells, flood(b, list[0], cells));
+    if (apart.size) report('A room must be one connected area.', [...apart]);
     const hall = minus(b.inside, built, cells);
     if (!cells.has(front)) {
       const main = flood(b, front, hall);
