@@ -3,7 +3,6 @@ const test = require('node:test');
 const assert = require('node:assert');
 const E = require('../engine/index.js');
 
-const f = (name, ...shape) => ({ name, shape });
 const puzzle = {
   walls: true,
   outline: ['######', '######', '######', '######'],
