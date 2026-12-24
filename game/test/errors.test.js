@@ -80,3 +80,23 @@ test('the fixture flat also refuses a second front door', () => {
   const s = ok(E.placeFrontDoor(puzzle, E.newGame(puzzle), 0, 'w'));
   assert.ok(E.placeFrontDoor(puzzle, s, 12, 'w').error);
 });
+
+test('the square in front of a finished room\'s door stays free', () => {
+  const two = { walls: true, outline: tiny.outline, rooms: [
+    { name: 'A', cards: [[f('sofa', '##', 'oo'), f('chair', '#', 'o')]] },
+    { name: 'B', cards: [[f('sofa', '##', 'oo'), f('chair', '#', 'o')]] },
+  ] };
+  let s = ok(E.placeFrontDoor(two, E.newGame(two), 0, 'w'));
+  s = ok(E.place(two, s, 0, 0, t(4, 2)));
+  const first = [t(4, 2), t(5, 2), t(4, 3), t(5, 3)];
+  s = ok(E.closeRoom(two, s, first, { cell: t(4, 3), side: 'w' }));
+  const front = t(3, 3);
+  // The sofa on it, the sofa's free squares on it, and the chair on it: all refused, with the door named.
+  for (const [item, anchor] of [[0, t(2, 3)], [0, t(3, 2)], [1, front]]) {
+    const { problems } = E.pieceAt(two, s, item, 0, anchor);
+    assert.ok(problems.some(p => /in front of the A door/.test(p.message) && p.cells.includes(front)), `item ${item} at ${anchor}`);
+    assert.match(E.place(two, s, item, 0, anchor).error, /in front of the A door/);
+  }
+  // Right next to it is fine.
+  assert.strictEqual(E.pieceAt(two, s, 0, 0, t(1, 2)).problems.length, 0);
+});

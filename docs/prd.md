@@ -65,7 +65,8 @@ Changed:
 - **No mirroring** for now; pieces can only be turned.
 - **Only the impossible is refused:** overlaps, covering a square that must stay
   free, pieces outside the flat or in a finished room, the square inside the
-  front door.
+  front door, the hallway square in front of a finished room's door. Every door
+  keeps the square on both sides of it free of furniture.
 - **Only pieces that require free space need to be reachable,** such as a sofa
   or a bed: all their free squares must be reachable from the room's door.
   Pieces without free squares, such as plants, always score, even boxed in.
