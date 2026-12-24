@@ -15,7 +15,7 @@
     const b = board(puzzle);
     if (state.status !== 'door') return { error: 'The front door is already placed.' };
     const out = step(b, cell, side);
-    if (!b.inside.has(cell) || (out >= 0 && b.inside.has(out))) return { error: 'The front door goes into an outer wall.' };
+    if (!b.inside.has(cell) || b.inside.has(out)) return { error: 'The front door goes into an outer wall.' };
     return { state: { ...state, frontDoor: { cell, side }, status: 'furnishing' } };
   }
 
@@ -72,8 +72,8 @@
     if (state.status === 'finished') return { here: 0, later: 0 };
     const cards = puzzle.rooms.map(r => r.cards.length);
     const later = cards.slice(state.room + 1).reduce((t, n) => t + n, 0);
-    const here = state.status === 'door' ? cards[state.room]
-      : state.status === 'furnishing' ? cards[state.room] - state.card - 1 : 0;
+    // (Once the cards of a room are used, the card number is the last one, so this is 0.)
+    const here = state.status === 'door' ? cards[state.room] : cards[state.room] - state.card - 1;
     return { here, later };
   }
 
