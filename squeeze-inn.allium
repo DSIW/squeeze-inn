@@ -215,7 +215,10 @@ rule PlaceFrontDoor {
 -- The player picks one of the card's two variants. Pieces may be turned in
 -- quarter turns, not mirrored.
 -- Only the impossible is refused: leaving the flat, entering a built room,
--- covering furniture, a free square or the square inside the front door.
+-- covering furniture, a free square, the square inside the front door or the
+-- hallway square in front of a finished room's door. Every door keeps the
+-- square on each side of it free of furniture: the room side when the door is
+-- chosen (CloseRoom), the hallway side from then on.
 -- Free squares of different pieces may overlap.
 -- A piece that cannot be reached is accepted; it simply may not score.
 rule PlaceFurniture {

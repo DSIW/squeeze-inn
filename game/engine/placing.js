@@ -4,7 +4,7 @@
   const node = typeof module !== 'undefined';
   /* node:coverage ignore next */
   const need = n => (node ? require('./' + n + '.js') : root.Engine);
-  const { board, orient } = need('geometry');
+  const { board, orient, step } = need('geometry');
   const { variant } = need('state');
 
   // ---- placing: only the impossible is refused ----
@@ -16,6 +16,8 @@
     const handle = shape.find(c => c.ch === '#');
     const piece = { room: state.room, card: state.card, name: item.name, cells: [], clear: [] };
     const problems = [];
+    // The hallway square in front of each finished room's door stays free.
+    const doorFronts = new Map(state.rooms.map(r => [step(b, r.door.cell, r.door.side), r.room]));
     const report = (message, cell) => {
       let p = problems.find(q => q.message === message);
       if (!p) problems.push(p = { message, cells: [] });
@@ -36,6 +38,7 @@
       const needs = solid && state.pieces.find(p => p.clear.includes(c));
       if (room) report(`That space belongs to the finished ${puzzle.rooms[room.room].name}.`, c);
       else if (c === state.frontDoor.cell) report('Keep the square inside the door free.', c);
+      else if (doorFronts.has(c)) report(`Keep the square in front of the ${puzzle.rooms[doorFronts.get(c)].name} door free.`, c);
       else if (under) {
         report(solid ? `The ${under.name} already stands there.`
           : `The ${item.name} needs free space where the ${under.name} stands.`, c);
