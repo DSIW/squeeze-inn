@@ -45,8 +45,8 @@
     if (!allowed.has(start)) return seen;
     seen.add(start);
     const queue = [start];
-    for (let i = 0; i < queue.length; i++) {
-      for (const n of neighbours(b, queue[i])) {
+    for (const cell of queue) { // the loop also visits the squares pushed while it runs
+      for (const n of neighbours(b, cell)) {
         if (allowed.has(n) && !seen.has(n)) { seen.add(n); queue.push(n); }
       }
     }
