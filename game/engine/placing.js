@@ -27,7 +27,8 @@
       const cx = (anchor % b.width) + x - handle.x;
       const cy = Math.floor(anchor / b.width) + y - handle.y;
       const c = cy * b.width + cx;
-      if (cx < 0 || cy < 0 || cx >= b.width || cy >= b.height || !b.inside.has(c)) {
+      // A square left or right of the flat wraps into the next row; above or below it is never inside.
+      if (cx < 0 || cx >= b.width || !b.inside.has(c)) {
         report(`Part of the ${item.name} would be outside the flat.`);
         continue;
       }

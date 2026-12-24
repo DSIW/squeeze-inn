@@ -6,7 +6,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const { ORDER, loadWithEarlierFiles } = require('./script-page.js');
 
-const FILES = ['config', 'reach', 'score'];
+const FILES = ['config', 'reach', 'placing', 'score'];
 
 test('the page lists the engine files in the order the tests assume', () => {
   for (const name of FILES) assert.ok(ORDER.includes(name), `${name} is not in index.html`);
