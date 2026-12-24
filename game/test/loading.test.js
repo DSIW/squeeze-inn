@@ -4,29 +4,9 @@
 // The page is another realm, so values are compared as JSON.
 const test = require('node:test');
 const assert = require('node:assert');
-const fs = require('node:fs');
-const path = require('node:path');
-const vm = require('node:vm');
+const { ORDER, loadWithEarlierFiles } = require('./script-page.js');
 
-const FILES = ['config', 'reach'];
-
-// The order of the <script> tags in the page: a file may use what comes before it.
-const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
-const ORDER = [...html.matchAll(/<script src="engine\/(\w+)\.js">/g)].map(m => m[1]);
-
-// Runs a file the way a <script> tag does: no `module`, `this` is the page.
-function loadAsScript(name, page) {
-  const source = fs.readFileSync(path.join(__dirname, '../engine', `${name}.js`), 'utf8');
-  // The mutation run switches mutants on through this shared object; a fresh page would never see it.
-  page.__stryker__ = globalThis.__stryker__;
-  return vm.runInNewContext(source, page, { filename: `${name}.js` });
-}
-
-// Loads the files before `name`, then `name` itself.
-function loadWithEarlierFiles(name, page) {
-  for (const earlier of ORDER.slice(0, ORDER.indexOf(name))) loadAsScript(earlier, page);
-  loadAsScript(name, page);
-}
+const FILES = ['config', 'reach', 'score'];
 
 test('the page lists the engine files in the order the tests assume', () => {
   for (const name of FILES) assert.ok(ORDER.includes(name), `${name} is not in index.html`);
