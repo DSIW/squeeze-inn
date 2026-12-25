@@ -3,6 +3,7 @@
   'use strict';
   const node = typeof module !== 'undefined';
   /* node:coverage ignore next */
+  // Stryker disable next-line StringLiteral: require('./x.js') and require('./x') load the same module
   const need = n => (node ? require('./' + n + '.js') : root.Engine);
   const { board, step } = need('geometry');
   const { piecesOfRoom } = need('state');
