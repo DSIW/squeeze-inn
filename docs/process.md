@@ -114,19 +114,20 @@ What gives enough confidence to merge without a person:
 
 | Covered today | Not yet covered |
 |---|---|
-| Rules: unit tests, ten recorded winning games, seeded random games, invariants, undo | Mutation testing: first run caught 81.6%, 155 of 844 mutants survive; getting to zero unexplained survivors is #38 |
-| Rules: every engine file has at least 90% of lines, branches and functions covered (`npm run test:coverage`) | Property-based and fuzz tests (#40) |
-| Challenges: solvable, tight, targets from a solver; one data test for all of them | Performance guard (#19) |
+| Rules: unit tests, ten recorded winning games, seeded random games, invariants, undo | Property-based and fuzz tests (#40) |
+| Rules: every engine file has at least 90% of lines, branches and functions covered (`npm run test:coverage`) | Performance guard (#19) |
+| Rules: mutation testing; every mutant of the engine is caught (100%, 796 mutants; started at 81.6%, #38) | |
+| Challenges: solvable, tight, targets from a solver; one data test for all of them | |
 | Saved games: damaged or old data starts over; spec constants match the code | |
 | Screen: ten games played on desktop, two on phone; gestures; refusals | |
 | Page: clean load, from disk, accessibility | |
 | Spec: `allium check` | |
 
-The mutation run (`.github/workflows/mutation.yml`, `npm run test:mutation`) takes about an hour in full
-(55 minutes on the first run). So the weekly run reuses the previous result and only re-tests what changed,
-and a pull request that changes engine files tests only those files (a small file takes a minute or two, the
-largest about a quarter of an hour). It is not one of the quick checks. For now it reports the survivors and
-does not fail; it will once they are fixed or explained.
+The mutation run (`.github/workflows/mutation.yml`, `npm run test:mutation`) takes about 4 minutes on GitHub
+(about an hour on a two-core laptop). The weekly run reuses the previous result and only re-tests what changed,
+and a pull request that changes engine files tests only those files. It fails when any mutant survives
+(`thresholds.break` 100). A survivor is fixed with a test, with removal of code that cannot matter, or, for a
+mutant no test can tell apart, with a `// Stryker disable` comment that says why (an owner decision).
 
 The "not yet covered" column is the backlog that matters most. Work from it
 before widening what agents may merge.
