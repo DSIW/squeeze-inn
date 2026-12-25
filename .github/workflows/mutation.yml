@@ -1,8 +1,9 @@
-# Mutation testing of the engine (#38). A full run takes about an hour, so:
+# Mutation testing of the engine (#38). A full run takes about 4 minutes on GitHub (about an hour on a
+# two-core laptop), so:
 #  - weekly (and on demand): the whole engine, reusing the previous result,
 #    so a quiet week costs minutes
 #  - pull requests: only the engine files the pull request changes
-# For now both only report the surviving mutants; they do not fail yet.
+# Both fail when any mutant survives (thresholds.break 100 in stryker.config.json).
 name: Mutation
 on:
   schedule:
