@@ -32,6 +32,22 @@ test('opened from disk the page loads and a first move works, without errors', a
   expect(problems).toEqual([]);
 });
 
+test('the page allows only its own scripts and makes no outside requests (CSP)', async ({ page }) => {
+  await page.goto(PAGE);
+  const result = await page.evaluate(() => new Promise(resolve => {
+    const violations = [];
+    document.addEventListener('securitypolicyviolation', e => violations.push(e.violatedDirective));
+    const script = document.createElement('script');
+    script.textContent = 'window.injectedRan = true';
+    document.body.appendChild(script);
+    fetch('https://example.invalid/').catch(() => {});
+    setTimeout(() => resolve({ ran: window.injectedRan === true, violations }), 300);
+  }));
+  expect(result.ran).toBe(false);
+  expect(result.violations.join(' ')).toContain('script-src');
+  expect(result.violations.join(' ')).toContain('connect-src');
+});
+
 // Any problem axe reports fails the test. Nothing is excused.
 async function accessible(page, where) {
   const { violations } = await new AxeBuilder({ page }).analyze();
