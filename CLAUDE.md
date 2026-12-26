@@ -10,7 +10,7 @@ Requirements: `docs/prd.md`.
 - `game/challenges.js`: the challenges. After a change: `node game/test/find-solutions.js`.
 - `game/test/`: rule tests. `tests/browser/`: phone and desktop tests.
 - The repository is public: no secrets or personal data in files or commits.
-- `docs/plan.md`, `docs/software-factory.md`: where this is going.
+- `docs/plan.md`, `docs/software-factory.md`: where this is going. `docs/threat-note.md`: what the page loads and stores.
 
 ## Commands
 
