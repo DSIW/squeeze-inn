@@ -33,3 +33,20 @@ jobs:
           path: game
       - id: deploy
         uses: actions/deploy-pages@v5
+      - name: Check the published page
+        env:
+          URL: ${{ steps.deploy.outputs.page_url }}
+        run: |
+          # Pages can take a moment to serve the new version: try for up to 2 minutes.
+          fetch() {
+            for i in $(seq 1 12); do
+              if curl -fsS --max-time 10 -o "$2" "$1"; then return 0; fi
+              sleep 10
+            done
+            echo "::error::$1 did not load"; return 1
+          }
+          fetch "$URL" index.html
+          grep -q '<title>Squeeze Inn' index.html || { echo "::error::the page has no Squeeze Inn title"; exit 1; }
+          for src in $(grep -o 'src="[^"]*\.js"' index.html | sed 's/src="//;s/"$//'); do
+            fetch "${URL%/}/$src" /dev/null
+          done
