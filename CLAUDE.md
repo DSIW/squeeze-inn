@@ -15,7 +15,7 @@ Requirements: `docs/prd.md`.
 ## Commands
 
     npm ci
-    npm test                    # rule tests
+    npm test                    # rule tests (SOAK=300 npm test plays many more random games)
     npm run test:coverage       # rule tests, at least 90% of each engine file covered
     npm run test:mutation       # StrykerJS on the engine; fails on any surviving mutant; about an hour on a laptop; CI runs it weekly and on engine changes
     npm run test:browser        # needs: npx playwright install chromium
