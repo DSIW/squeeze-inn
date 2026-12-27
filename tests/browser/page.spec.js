@@ -94,24 +94,42 @@ test('furniture symbols: every piece has a drawing', async ({ page }) => {
   expect(without).toEqual([]);
 });
 
+// Where a marker of a drawn piece lies from the middle of the piece, as a direction (-1, 0 or 1 each way).
+// Squares are 48 px; the board here is 3 squares wide.
+const markerSide = (page, piece, selector) => page.evaluate(([pc, sel]) => {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 144 192');
+  svg.setAttribute('width', '144');
+  svg.innerHTML = window.UI.drawPiece(pc, 3, false);
+  document.body.appendChild(svg);
+  const box = svg.querySelector('g.furniture').getBoundingClientRect();
+  const m = svg.querySelector(sel).getBoundingClientRect();
+  svg.remove();
+  const at = v => Math.sign(Math.round(v * 4));
+  return [at((m.x + m.width / 2 - box.x - box.width / 2) / 48), at((m.y + m.height / 2 - box.y - box.height / 2) / 48)];
+}, [piece, selector]);
+
+const AROUND = { right: [1, 0], down: [0, 1], left: [-1, 0], up: [0, -1] };
+
 test('furniture symbols: a toilet faces its free square, however the piece is turned', async ({ page }) => {
   await page.goto(PAGE);
-  // Toilet on square 4 of a board 3 squares wide; the free square is the neighbour in each direction.
-  const wanted = { right: [1, 0], down: [0, 1], left: [-1, 0], up: [0, -1] };
-  const found = await page.evaluate(w => Object.fromEntries(Object.entries(w).map(([name, [dx, dy]]) => {
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('viewBox', '0 0 144 144');
-    svg.setAttribute('width', '144');
-    svg.innerHTML = window.UI.drawPiece({ name: 'toilet', cells: [4], clear: [4 + dx + 3 * dy] }, 3, false);
-    document.body.appendChild(svg);
-    const cell = svg.getBoundingClientRect();
-    const bowl = svg.querySelector('ellipse.o').getBoundingClientRect();
-    const at = { x: (bowl.x + bowl.width / 2 - cell.x) / 48 - 1.5, y: (bowl.y + bowl.height / 2 - cell.y) / 48 - 1.5 };
-    svg.remove();
-    // The bowl sits on the side of the free square.
-    return [name, [Math.sign(Math.round(at.x * 4)), Math.sign(Math.round(at.y * 4))]];
-  })), wanted);
-  expect(found).toEqual(wanted);
+  for (const [name, [dx, dy]] of Object.entries(AROUND)) {
+    const side = await markerSide(page, { name: 'toilet', cells: [4], clear: [4 + dx + 3 * dy] }, 'ellipse.o');
+    expect([name, side]).toEqual([name, [dx, dy]]);
+  }
+});
+
+test('furniture symbols: a basin has its tap on the side away from its free square', async ({ page }) => {
+  await page.goto(PAGE);
+  for (const [name, [dx, dy]] of Object.entries(AROUND)) {
+    const one = await markerSide(page, { name: 'washbasin', cells: [4], clear: [4 + dx + 3 * dy] }, 'circle.k');
+    expect([name, one]).toEqual([name, [0 - dx, 0 - dy]]);
+  }
+  // A double basin is two squares tall here, with its free squares on the left or on the right.
+  for (const dx of [-1, 1]) {
+    const two = await markerSide(page, { name: 'double basin', cells: [4, 7], clear: [4 + dx, 7 + dx] }, 'circle.k');
+    expect([dx, two]).toEqual([dx, [0 - dx, 0]]);
+  }
 });
 
 test('furniture symbols: pieces that are not a rectangle get one whole drawing', async ({ page }) => {
