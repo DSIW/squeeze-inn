@@ -94,6 +94,26 @@ test('furniture symbols: every piece has a drawing', async ({ page }) => {
   expect(without).toEqual([]);
 });
 
+test('furniture symbols: a toilet faces its free square, however the piece is turned', async ({ page }) => {
+  await page.goto(PAGE);
+  // Toilet on square 4 of a board 3 squares wide; the free square is the neighbour in each direction.
+  const wanted = { right: [1, 0], down: [0, 1], left: [-1, 0], up: [0, -1] };
+  const found = await page.evaluate(w => Object.fromEntries(Object.entries(w).map(([name, [dx, dy]]) => {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 144 144');
+    svg.setAttribute('width', '144');
+    svg.innerHTML = window.UI.drawPiece({ name: 'toilet', cells: [4], clear: [4 + dx + 3 * dy] }, 3, false);
+    document.body.appendChild(svg);
+    const cell = svg.getBoundingClientRect();
+    const bowl = svg.querySelector('ellipse.o').getBoundingClientRect();
+    const at = { x: (bowl.x + bowl.width / 2 - cell.x) / 48 - 1.5, y: (bowl.y + bowl.height / 2 - cell.y) / 48 - 1.5 };
+    svg.remove();
+    // The bowl sits on the side of the free square.
+    return [name, [Math.sign(Math.round(at.x * 4)), Math.sign(Math.round(at.y * 4))]];
+  })), wanted);
+  expect(found).toEqual(wanted);
+});
+
 test('furniture symbols: pieces that are not a rectangle get one whole drawing', async ({ page }) => {
   await page.goto(PAGE);
   const pieces = list.flatMap(c => c.rooms.flatMap(r => r.cards.flat()));

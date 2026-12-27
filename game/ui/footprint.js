@@ -44,6 +44,22 @@
   Object.keys(KIND).forEach(kind => KIND[kind].forEach(name => { BY_NAME[name] = kind; }));
   UI.kindOf = name => BY_NAME[name];
 
+  // Kinds drawn with their front to the right. They are turned to face their free square.
+  const FACES = new Set(['toilet']);
+
+  // Clockwise degrees that turn "right" towards the free squares (0 when there are none).
+  function facing(piece, width) {
+    const mean = cells => ({
+      x: cells.reduce((t, c) => t + (c % width), 0) / cells.length,
+      y: cells.reduce((t, c) => t + Math.floor(c / width), 0) / cells.length,
+    });
+    if (!piece.clear || !piece.clear.length) return 0;
+    const from = mean(piece.cells), to = mean(piece.clear);
+    const dx = to.x - from.x, dy = to.y - from.y;
+    if (Math.abs(dx) >= Math.abs(dy)) return dx >= 0 ? 0 : 180;
+    return dy > 0 ? 90 : 270;
+  }
+
   // Greedy cut of a set of squares into rectangles {col, row, w, h}.
   function rectangles(cells, width) {
     const left = new Set(cells), out = [];
@@ -59,12 +75,14 @@
     return out;
   }
 
-  function drawRect(kind, r) {
+  function drawRect(kind, r, angle) {
     const draw = UI.drawings[kind];
     const tall = r.h > r.w;
     const W = (tall ? r.h : r.w) * S, H = (tall ? r.w : r.h) * S;
     const body = draw ? draw(W, H) : `<rect class="o" x="3" y="3" width="${W - 6}" height="${H - 6}" rx="3"/>`;
-    const turned = tall ? `<g transform="translate(0 ${r.h * S}) rotate(-90)">${body}</g>` : body;
+    const faced = FACES.has(kind) && r.w === 1 && r.h === 1 && angle
+      ? `<g transform="rotate(${angle} ${S / 2} ${S / 2})">${body}</g>` : body;
+    const turned = tall ? `<g transform="translate(0 ${r.h * S}) rotate(-90)">${body}</g>` : faced;
     return `<g transform="translate(${r.col * S} ${r.row * S})">${turned}</g>`;
   }
 
@@ -73,6 +91,6 @@
     const kind = BY_NAME[piece.name];
     const whole = UI.drawCorner(kind, piece.cells, width);
     return `<g class="furniture${dead ? ' dead' : ''}" role="img" aria-label="${piece.name}" pointer-events="none">`
-      + `<title>${piece.name}</title>${whole || rectangles(piece.cells, width).map(r => drawRect(kind, r)).join('')}</g>`;
+      + `<title>${piece.name}</title>${whole || rectangles(piece.cells, width).map(r => drawRect(kind, r, facing(piece, width))).join('')}</g>`;
   };
 })();

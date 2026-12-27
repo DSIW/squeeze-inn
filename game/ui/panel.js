@@ -22,10 +22,11 @@
     const cells = E.orient(item.shape, turned);
     const w = Math.max(...cells.map(c => c.x)) + 1, h = Math.max(...cells.map(c => c.y)) + 1;
     const solid = cells.filter(c => c.ch === '#').map(c => c.y * w + c.x);
+    const clear = cells.filter(c => c.ch !== '#').map(c => c.y * w + c.x);
     const free = cells.filter(c => c.ch !== '#').map(c =>
       `<rect class="clear" x="${c.x * UI.SIZE + 8}" y="${c.y * UI.SIZE + 8}" width="${UI.SIZE - 16}" height="${UI.SIZE - 16}"/>`).join('');
     return `<svg width="${w * step}" height="${h * step}" viewBox="0 0 ${w * UI.SIZE} ${h * UI.SIZE}" aria-hidden="true">${free}`
-      + `${UI.drawPiece({ name: item.name, cells: solid }, w, false).replace(/ role="img" aria-label="[^"]*"/, '').replace(/<title>[^<]*<\/title>/, '')}</svg>`;
+      + `${UI.drawPiece({ name: item.name, cells: solid, clear }, w, false).replace(/ role="img" aria-label="[^"]*"/, '').replace(/<title>[^<]*<\/title>/, '')}</svg>`;
   };
 
   UI.exampleSvg = rows => thumbnailSvg(rows, 0, 28, 3, 22);
