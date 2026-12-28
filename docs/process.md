@@ -136,3 +136,14 @@ before widening what agents may merge.
 
 A revert pull request is the first response to a red `main`. Reverts of agent
 merges may be merged by the agent straight away once CI is green.
+
+## Weekly loops
+
+Two more scheduled tasks run on Mondays (the second an hour after the first). Like housekeeping they only file issues, at most five per run, and never push or open pull requests. Instructions are in `docs/loops/`.
+
+| Loop | Looks at |
+|---|---|
+| Architecture review | missing domain concepts, spec and code agreeing on the model, one word per idea, engine/screen boundaries |
+| Bug hunt | many seeded random games, recorded solutions, undo, save and restore |
+
+Issues that would add, rename or remove a domain entity are labelled `needs-human`.
