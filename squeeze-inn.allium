@@ -53,6 +53,9 @@ value Placement {
     furniture: Furniture
     covered: Set<Cell>
     kept_clear: Set<Cell>
+    -- Quarter turns from the card's shape as written. The piece keeps them, so
+    -- it is shown facing the way it was placed.
+    turns: Integer
 }
 
 value Room {

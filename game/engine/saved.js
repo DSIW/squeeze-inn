@@ -7,13 +7,23 @@
   // Stryker disable next-line StringLiteral: require('./x.js') and require('./x') load the same module
   const need = n => (node ? require('./' + n + '.js') : root.Engine);
   const { newGame } = need('state');
+  const { orient } = need('geometry');
 
   const STATUSES = ['door', 'furnishing', 'review', 'closing', 'finished'];
   const isList = v => Array.isArray(v);
   const isObject = v => v !== null && typeof v === 'object' && !isList(v);
 
   const cells = list => isList(list) && list.every(Number.isInteger);
-  const validPiece = p => isObject(p) && cells(p.cells) && cells(p.clear) && typeof p.name === 'string';
+  // How a piece was placed: its card shape and quarter turns, which must give back its squares.
+  // Pieces saved before this was recorded have neither, and are drawn as they stand.
+  function validShape(p) {
+    if (p.shape === undefined && p.turns === undefined) return true;
+    if (!isList(p.shape) || !p.shape.length || !p.shape.every(row => typeof row === 'string' && /^[#o.]+$/.test(row))) return false;
+    if (![0, 1, 2, 3].includes(p.turns)) return false;
+    const squares = orient(p.shape, p.turns);
+    return squares.filter(c => c.ch === '#').length === p.cells.length && squares.filter(c => c.ch === 'o').length === p.clear.length;
+  }
+  const validPiece = p => isObject(p) && cells(p.cells) && cells(p.clear) && typeof p.name === 'string' && validShape(p);
   const validRoom = r => isObject(r) && cells(r.cells) && isObject(r.door);
 
   const index = (v, below) => Number.isInteger(v) && v >= 0 && v < below;

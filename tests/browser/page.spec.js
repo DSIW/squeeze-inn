@@ -94,41 +94,49 @@ test('furniture symbols: every piece has a drawing', async ({ page }) => {
   expect(without).toEqual([]);
 });
 
-// Where a marker of a drawn piece lies from the middle of the piece, as a direction (-1, 0 or 1 each way).
-// Squares are 48 px; the board here is 3 squares wide.
-const markerSide = (page, piece, selector) => page.evaluate(([pc, sel]) => {
+// Draws a card of the challenges as it is when placed turned `turns` quarters on a 4-wide board, and
+// says where a marker of the drawing lies from the middle of the furniture squares, and where the
+// free squares lie: both as a direction (-1, 0 or 1 each way). Squares are 48 px.
+const markerSide = (page, name, turns, selector) => page.evaluate(([n, t, sel]) => {
+  const item = window.CHALLENGES.list.flatMap(c => c.rooms.flatMap(r => r.cards.flat())).find(p => p.name === n);
+  const cells = window.Engine.orient(item.shape, t);
+  const w = 4;
+  const index = c => (c.y + 1) * w + c.x + 1;
+  const solid = cells.filter(c => c.ch === '#'), free = cells.filter(c => c.ch === 'o');
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', '0 0 144 192');
-  svg.setAttribute('width', '144');
-  svg.innerHTML = window.UI.drawPiece(pc, 3, false);
+  svg.setAttribute('viewBox', '0 0 192 288');
+  svg.setAttribute('width', '192');
+  svg.innerHTML = window.UI.drawPiece({ name: n, shape: item.shape, turns: t, cells: solid.map(index), clear: free.map(index) }, w, false);
   document.body.appendChild(svg);
+  const mid = squares => ({ x: squares.reduce((a, c) => a + c.x, 0) / squares.length, y: squares.reduce((a, c) => a + c.y, 0) / squares.length });
+  const from = mid(solid), to = mid(free);
   const box = svg.querySelector('g.furniture').getBoundingClientRect();
   const m = svg.querySelector(sel).getBoundingClientRect();
+  const origin = svg.getBoundingClientRect();
   svg.remove();
   const at = v => Math.sign(Math.round(v * 4));
-  return [at((m.x + m.width / 2 - box.x - box.width / 2) / 48), at((m.y + m.height / 2 - box.y - box.height / 2) / 48)];
-}, [piece, selector]);
+  // The marker's position in squares on the board, and the middle of the furniture squares on it.
+  const mx = (m.x + m.width / 2 - origin.x) / 48 - 1, my = (m.y + m.height / 2 - origin.y) / 48 - 1;
+  return { marker: [at(mx - from.x - 0.5), at(my - from.y - 0.5)], free: [at(to.x - from.x), at(to.y - from.y)], box: box.width > 0 };
+}, [name, turns, selector]);
 
-const AROUND = { right: [1, 0], down: [0, 1], left: [-1, 0], up: [0, -1] };
+const away = ([x, y]) => [0 - x, 0 - y];
 
 test('furniture symbols: a toilet faces its free square, however the piece is turned', async ({ page }) => {
   await page.goto(PAGE);
-  for (const [name, [dx, dy]] of Object.entries(AROUND)) {
-    const side = await markerSide(page, { name: 'toilet', cells: [4], clear: [4 + dx + 3 * dy] }, 'ellipse.o');
-    expect([name, side]).toEqual([name, [dx, dy]]);
+  for (const turns of [0, 1, 2, 3]) {
+    const { marker, free } = await markerSide(page, 'toilet', turns, 'ellipse.o');
+    expect([turns, marker]).toEqual([turns, free]);
   }
 });
 
 test('furniture symbols: a basin has its tap on the side away from its free square', async ({ page }) => {
   await page.goto(PAGE);
-  for (const [name, [dx, dy]] of Object.entries(AROUND)) {
-    const one = await markerSide(page, { name: 'washbasin', cells: [4], clear: [4 + dx + 3 * dy] }, 'circle.k');
-    expect([name, one]).toEqual([name, [0 - dx, 0 - dy]]);
-  }
-  // A double basin is two squares tall here, with its free squares on the left or on the right.
-  for (const dx of [-1, 1]) {
-    const two = await markerSide(page, { name: 'double basin', cells: [4, 7], clear: [4 + dx, 7 + dx] }, 'circle.k');
-    expect([dx, two]).toEqual([dx, [0 - dx, 0]]);
+  for (const name of ['washbasin', 'double basin']) {
+    for (const turns of [0, 1, 2, 3]) {
+      const { marker, free } = await markerSide(page, name, turns, 'circle.k');
+      expect([name, turns, marker]).toEqual([name, turns, away(free)]);
+    }
   }
 });
 
