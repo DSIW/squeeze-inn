@@ -67,3 +67,29 @@ test('the current challenge is remembered only if it is a known id', () => {
   assert.strictEqual(E.restore({ current: 'box-room' }, list).store.current, 'box-room');
   for (const current of ['nope', 7, null, ['box-room'], { id: 'box-room' }]) assert.strictEqual(E.restore({ current }, list).store.current, null, String(current));
 });
+
+test('a piece may remember its card shape and turns, and they must give back its squares', () => {
+  // A sofa of two squares with a free square below one end, turned once: two solid squares, one free.
+  const placed = { ...piece, shape: ['##', 'o.'], turns: 1 };
+  assert.strictEqual(valid(with_({ pieces: [placed] })), true);
+  for (const turns of [0, 2, 3]) assert.strictEqual(valid(with_({ pieces: [{ ...placed, turns }] })), true, `turns ${turns}`);
+  // Old saves have neither.
+  assert.strictEqual(valid(with_({ pieces: [piece] })), true);
+  const bad = [
+    { ...placed, turns: undefined }, { ...placed, shape: undefined },
+    { ...placed, turns: 4 }, { ...placed, turns: -1 }, { ...placed, turns: 1.5 }, { ...placed, turns: '1' },
+    { ...placed, shape: 'sofa' }, { ...placed, shape: [] }, { ...placed, shape: [1, 2] }, { ...placed, shape: ['##', 'x.'] },
+    { ...placed, shape: ['#', 'o'] }, // one solid square, but the piece has two
+    { ...placed, shape: ['##', 'oo'] }, // two free squares, but the piece has one
+    { ...placed, shape: ['###', 'o..'] },
+    // Right counts, but a row with something else in it, at the start, the end or in a later row.
+    { ...placed, shape: ['x##', 'o'] }, { ...placed, shape: ['##x', 'o'] }, { ...placed, shape: ['##', 'ox'] },
+    // Rows that are not text, even if they would read as text.
+    { ...placed, shape: [['##'], ['o.']] },
+  ];
+  for (const p of bad) assert.strictEqual(valid(with_({ pieces: [p] })), false, JSON.stringify(p));
+  // A row that is a list of one square reads as text, but is not text.
+  const one = { ...piece, cells: [1], clear: [3], shape: ['#', 'o'], turns: 0 };
+  assert.strictEqual(valid(with_({ pieces: [one] })), true);
+  assert.strictEqual(valid(with_({ pieces: [{ ...one, shape: [['#'], ['o']] }] })), false);
+});

@@ -26,7 +26,7 @@
     const free = cells.filter(c => c.ch !== '#').map(c =>
       `<rect class="clear" x="${c.x * UI.SIZE + 8}" y="${c.y * UI.SIZE + 8}" width="${UI.SIZE - 16}" height="${UI.SIZE - 16}"/>`).join('');
     return `<svg width="${w * step}" height="${h * step}" viewBox="0 0 ${w * UI.SIZE} ${h * UI.SIZE}" aria-hidden="true">${free}`
-      + `${UI.drawPiece({ name: item.name, cells: solid, clear }, w, false).replace(/ role="img" aria-label="[^"]*"/, '').replace(/<title>[^<]*<\/title>/, '')}</svg>`;
+      + `${UI.drawPiece({ name: item.name, cells: solid, clear, shape: item.shape, turns: turned }, w, false).replace(/ role="img" aria-label="[^"]*"/, '').replace(/<title>[^<]*<\/title>/, '')}</svg>`;
   };
 
   UI.exampleSvg = rows => thumbnailSvg(rows, 0, 28, 3, 22);

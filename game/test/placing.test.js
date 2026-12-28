@@ -58,3 +58,17 @@ test('free squares may not lie on furniture, and furniture may not lie on free s
   assert.deepStrictEqual(messages(onFree), ['The sofa needs that square free.']);
   assert.deepStrictEqual(E.pieceAt(puzzle, s, 1, 0, t(4, 1)).problems, []);
 });
+
+test('a piece remembers the card shape as written and how it was turned', () => {
+  const s = start();
+  for (const turns of [0, 1, 2, 3]) {
+    const { piece } = E.pieceAt(puzzle, s, 0, turns, t(2, 1));
+    assert.deepStrictEqual(piece.shape, ['##', 'oo']);
+    assert.strictEqual(piece.turns, turns);
+  }
+  // The shape is a copy: changing it does not change the challenge.
+  const { piece } = E.pieceAt(puzzle, s, 0, 0, t(2, 1));
+  assert.notStrictEqual(piece.shape, puzzle.rooms[0].cards[0][0].shape);
+  assert.strictEqual(E.pieceAt(puzzle, s, 1, 2, t(2, 1)).piece.name, 'chair');
+  assert.deepStrictEqual(E.pieceAt(puzzle, s, 1, 2, t(2, 1)).piece.shape, ['#', 'o']);
+});

@@ -15,7 +15,8 @@
     const item = variant(puzzle, state, index);
     const shape = orient(item.shape, turns);
     const handle = shape.find(c => c.ch === '#');
-    const piece = { room: state.room, card: state.card, name: item.name, cells: [], clear: [] };
+    // The shape and the turns stay with the piece, so it is always drawn the way it was placed.
+    const piece = { room: state.room, card: state.card, name: item.name, shape: [...item.shape], turns, cells: [], clear: [] };
     const problems = [];
     // The hallway square in front of each finished room's door stays free.
     const doorFronts = new Map(state.rooms.map(r => [step(b, r.door.cell, r.door.side), r.room]));
