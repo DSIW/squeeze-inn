@@ -38,8 +38,8 @@
       const r = g.result;
       const verdict = r.total >= P.master ? 'Mastered' : r.total >= P.complete ? 'Completed' : 'Not completed yet';
       heading = `${verdict}: ${r.total} points`;
-      help = `${r.squares} furniture squares count, ${r.notReachable} are not reachable, ${r.leftOut} room(s) left out at -3 each.`
-        + (r.squares - 3 * r.leftOut < 0 ? ' The total never goes below 0.' : '');
+      help = `${r.squares} furniture squares count, ${r.notReachable} are not reachable, ${r.leftOut} room(s) left out at -${E.CONFIG.leftOutRoomPenalty} each.`
+        + (r.floored ? ' The total never goes below 0.' : '');
     }
     if (g.leftOut.length) help += ` Left out: ${g.leftOut.map(i => P.rooms[i].name).join(', ')}.`;
     return { heading, help };

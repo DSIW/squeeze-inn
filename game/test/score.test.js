@@ -10,10 +10,11 @@ const puzzle = { walls: true, outline: ['######'], rooms: [{ name: 'A', cards: [
 
 test('squares score, left-out rooms cost, and the total never goes below zero', () => {
   const s = state([piece('sofa', 1, 2), piece('plant', 4)]);
-  assert.deepStrictEqual(E.score(puzzle, s), { squares: 3, notReachable: 0, leftOut: 0, total: 3 });
-  assert.deepStrictEqual(E.score(puzzle, state(s.pieces, ['Den'])), { squares: 3, notReachable: 0, leftOut: 1, total: 0 });
+  assert.deepStrictEqual(E.score(puzzle, s), { squares: 3, notReachable: 0, leftOut: 0, total: 3, floored: false });
+  assert.deepStrictEqual(E.score(puzzle, state(s.pieces, ['Den'])), { squares: 3, notReachable: 0, leftOut: 1, total: 0, floored: false });
   assert.strictEqual(E.score(puzzle, state([piece('rug', 0, 1, 2, 3, 4)], ['Den'])).total, 2);
   assert.strictEqual(E.score(puzzle, state([], ['Den', 'Loft'])).total, 0);
+  assert.strictEqual(E.score(puzzle, state([], ['Den', 'Loft'])).floored, true);
 });
 
 test('the numbers come from the config: points per square and the left-out penalty', () => {
