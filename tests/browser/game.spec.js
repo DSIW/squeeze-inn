@@ -136,6 +136,23 @@ test('a challenge with walls can be mastered on screen', async ({ page, hasTouch
   expect(errors).toEqual([]);
 });
 
+test('the leave-out button names the penalty from the config (#75)', async ({ page, hasTouch }) => {
+  const c = challenge('two-rooms'), penalty = E.CONFIG.leftOutRoomPenalty;
+  await page.goto(PAGE);
+  await openChallenge(page, c.id);
+  const door = solutions[c.id].actions[0];
+  await press(page, `[data-door="${door.cell}:${door.side}"]`, hasTouch);
+  await expect(page.getByRole('button', { name: `Leave room out (-${penalty})`, exact: true })).toBeVisible();
+});
+
+test('the finished screen names the penalty from the config (#75)', async ({ page, hasTouch }) => {
+  const c = challenge('two-rooms');
+  await page.goto(PAGE);
+  await openChallenge(page, c.id);
+  await replay(page, c, hasTouch);
+  await expect(page.locator('#help')).toContainText(`left out at -${E.CONFIG.leftOutRoomPenalty} each`);
+});
+
 // The recorded game of every other challenge is played through the screen too;
 // the phone project already plays two of them, the screen is the same.
 for (const c of list.filter(k => !['box-room', 'two-rooms'].includes(k.id))) {

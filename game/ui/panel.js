@@ -51,7 +51,7 @@
       if (after) actions = button('next', `Next: ${after.title}`);
     }
     if (E.canUndo(g)) actions += button('undo', 'Undo');
-    if (P.walls && (g.status === 'furnishing' || g.status === 'closing')) actions += button('leave', 'Leave room out (-3)');
+    if (P.walls && (g.status === 'furnishing' || g.status === 'closing')) actions += button('leave', `Leave room out (-${E.CONFIG.leftOutRoomPenalty})`);
 
     $('heading').textContent = heading;
     $('remaining').textContent = UI.toCome(P, g);
